@@ -1,0 +1,26 @@
+{
+    "name": "workflow-front",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "description": "Workflows editor and run viewer for Next.js apps, plugged into one backend API per host.",
+    "exports": {
+        ".": "./src/index.ts",
+        "./contract": "./src/contract/index.ts",
+        "./styles.css": "./src/styles/workflows.css"
+    },
+    "scripts": {
+        "typecheck": "tsc --noEmit -p .",
+        "test": "node --test --experimental-strip-types \"tests/**/*.test.ts\""
+    },
+    "peerDependencies": {
+        "react": ">=19",
+        "react-dom": ">=19"
+    },
+    "devDependencies": {
+        "@types/node": "^22.20.7",
+        "@types/react": "19.2.17",
+        "@types/react-dom": "19.2.3",
+        "typescript": "^5.9.3"
+    }
+}
