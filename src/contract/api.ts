@@ -41,6 +41,30 @@ export interface WorkflowApi {
     listRuns(options?: { workflowId?: string; cursor?: string }): Promise<Page<RunSummary>>
     getRun(runId: string): Promise<Run>
     cancelRun(runId: string): Promise<RunSummary>
+    /** Connected accounts and devices that `credential` fields can point at. */
+    listCredentials(): Promise<CredentialSlot[]>
+    /** Models that `model` fields can use. */
+    listModels(): Promise<ModelOption[]>
+}
+
+/** One connected account or device; never carries a secret. */
+export interface CredentialSlot {
+    /** The value a `credential` config field stores. */
+    id: string
+    /** Matches `ConfigField.credentialKind`, e.g. `google`, `icloud`, `device`. */
+    kind: string
+    label: string
+    /** What it may do, e.g. `drive.read`, `gmail.send`; a node needing more shows a warning. */
+    abilities: string[]
+    /** False when the link expired or was revoked; the person reconnects it. */
+    usable: boolean
+    /** Where the person connects or repairs it (host page). */
+    manageUrl?: string | null
+}
+
+export interface ModelOption {
+    id: string
+    label: string
 }
 
 /** Routes relative to the host's base URL (JSON bodies, camelCase keys). */
@@ -59,4 +83,6 @@ export const ROUTES = {
     allRuns: () => '/workflows/runs',
     run: (runId: string) => `/workflows/runs/${encodeURIComponent(runId)}`,
     cancelRun: (runId: string) => `/workflows/runs/${encodeURIComponent(runId)}/cancel`,
+    credentials: () => '/workflows/credentials',
+    models: () => '/workflows/models',
 } as const

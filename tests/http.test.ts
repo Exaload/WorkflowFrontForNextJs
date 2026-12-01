@@ -50,6 +50,8 @@ describe('createHttpApi routes', () => {
         ['listRuns of a workflow', (a) => a.listRuns({ workflowId: 'w1' }), 'GET', '/workflows/w1/runs', undefined],
         ['getRun', (a) => a.getRun('r1'), 'GET', '/workflows/runs/r1', undefined],
         ['cancelRun', (a) => a.cancelRun('r1'), 'POST', '/workflows/runs/r1/cancel', undefined],
+        ['listCredentials', (a) => a.listCredentials(), 'GET', '/workflows/credentials', undefined],
+        ['listModels', (a) => a.listModels(), 'GET', '/workflows/models', undefined],
     ]
 
     for (const [name, call, method, path, body] of cases) {

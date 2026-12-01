@@ -15,6 +15,22 @@
     --wfi-text-2: var(--wf-text-2, var(--exa-text-secondary, #c4c4cf));
     --wfi-text-3: var(--wf-text-3, var(--exa-text-tertiary, #9696a5));
     --wfi-border: var(--wf-border, var(--exa-border, #2e2e39));
+    /*
+     * Faces. Opaque by default; a host with a backdrop sets translucent values:
+     * `--wf-plate` (list rows, runs, versions, run groups), `--wf-surface` (editor toolbar, side
+     * panels, nodes, review bar, sheets, a little more opaque than a plate), `--wf-stage` (the
+     * editor behind its plates), `--wf-canvas` (the node canvas), `--wf-grid` and `--wf-grid-shade`
+     * (canvas dots and the contrasting ring around them), `--wf-wire-halo` (a thin line under each
+     * wire so it reads on any backdrop).
+     */
+    --wfi-plate: var(--wf-plate, var(--wfi-card));
+    --wfi-plate-edge: var(--wf-plate-edge, var(--wfi-border));
+    --wfi-surface: var(--wf-surface, var(--wfi-card));
+    --wfi-stage: var(--wf-stage, var(--wfi-bg));
+    --wfi-canvas: var(--wf-canvas, var(--wfi-bg));
+    --wfi-grid: var(--wf-grid, var(--wfi-border));
+    --wfi-grid-shade: var(--wf-grid-shade, transparent);
+    --wfi-halo: var(--wf-wire-halo, transparent);
     --wfi-error: var(--wf-error, var(--exa-error, #ff6b6b));
     --wfi-good: var(--wf-good, var(--exa-success, #4cc38a));
     --wfi-warn: var(--wf-warn, var(--exa-warning, #e6b450));
@@ -99,7 +115,8 @@
     cursor: not-allowed;
 }
 
-.wf-btn--primary {
+/* `.wf-root button` sets `color: inherit`: the root prefix keeps these two colours. */
+.wf-root .wf-btn--primary {
     border-color: var(--wfi-accent);
     background: var(--wfi-accent);
     color: var(--wfi-on-accent);
@@ -110,7 +127,7 @@
     background: transparent;
 }
 
-.wf-btn--danger {
+.wf-root .wf-btn--danger {
     border-color: var(--wfi-error);
     color: var(--wfi-error);
 }
@@ -206,6 +223,78 @@ textarea.wf-input {
     background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
     background-size: 5px 5px, 5px 5px;
     background-repeat: no-repeat;
+}
+
+/* Custom listbox for account and model fields (never the browser popup) */
+
+.wf-pick {
+    position: relative;
+}
+
+.wf-pick-trigger {
+    display: block;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.wf-pick-trigger[data-empty='true'] {
+    color: var(--wfi-text-3);
+}
+
+.wf-pick-list {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 2px);
+    right: 0;
+    left: 0;
+    max-height: min(18rem, 50dvh);
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    border: 1px solid var(--wfi-text-3);
+    background: var(--wfi-card);
+    list-style: none;
+}
+
+.wf-pick-option {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+}
+
+.wf-pick-option[data-active='true'] {
+    background: var(--wfi-raised);
+}
+
+.wf-pick-option[aria-selected='true'] .wf-pick-label {
+    color: var(--wfi-accent);
+}
+
+.wf-pick-option[aria-disabled='true'] {
+    color: var(--wfi-text-3);
+    cursor: not-allowed;
+}
+
+.wf-pick-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.wf-pick-note {
+    flex: none;
+    color: var(--wfi-text-3);
+    font-size: var(--wfi-xs);
+}
+
+.wf-help--warn {
+    color: var(--wfi-warn);
 }
 
 .wf-field {
@@ -320,7 +409,7 @@ textarea.wf-input {
     padding: 0.625rem 0.75rem;
     border: 1px solid var(--wfi-border);
     border-left-width: 3px;
-    background: var(--wfi-card);
+    background: var(--wfi-plate);
 }
 
 .wf-notice--good { border-left-color: var(--wfi-good); }
@@ -335,6 +424,8 @@ textarea.wf-input {
     justify-items: start;
     gap: var(--wfi-gap);
     padding: 1.5rem 1rem;
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-plate);
     color: var(--wfi-text-2);
 }
 
@@ -407,7 +498,7 @@ textarea.wf-input {
     flex-direction: column;
     width: 100%;
     height: 100%;
-    background: var(--wfi-card);
+    background: var(--wfi-surface);
     color: var(--wfi-text);
     font-family: var(--wfi-font);
     font-size: var(--wfi-sm);
@@ -450,10 +541,14 @@ textarea.wf-input {
     align-items: center;
     justify-content: space-between;
     gap: var(--wfi-gap);
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-plate);
 }
 
 .wf-rows {
-    border-top: 1px solid var(--wfi-border);
+    display: grid;
+    gap: 0.5rem;
 }
 
 .wf-row {
@@ -462,8 +557,9 @@ textarea.wf-input {
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem var(--wfi-gap);
-    padding: 0.5rem 0;
-    border-bottom: 1px solid var(--wfi-border);
+    padding: 0.5rem 0.25rem;
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-plate);
 }
 
 .wf-row-main {
@@ -505,7 +601,7 @@ textarea.wf-input {
 
 @media (hover: hover) {
     .wf-row-main:hover {
-        background: var(--wfi-card);
+        background: var(--wfi-raised);
     }
 }
 
@@ -520,6 +616,9 @@ textarea.wf-input {
     display: grid;
     justify-items: start;
     gap: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-plate);
 }
 
 .wf-run-chips {
@@ -551,6 +650,12 @@ textarea.wf-input {
     background: currentColor;
 }
 
+.wf-run > .wf-muted {
+    padding: 0.75rem;
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-plate);
+}
+
 .wf-timeline {
     display: grid;
     gap: var(--wfi-gap);
@@ -559,8 +664,9 @@ textarea.wf-input {
 .wf-group {
     display: grid;
     gap: 0.5rem;
-    padding-left: 0.75rem;
-    border-left: 1px solid var(--wfi-border);
+    padding: 0.75rem;
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-plate);
 }
 
 .wf-group-head {
@@ -613,11 +719,25 @@ textarea.wf-input {
 
 .wf-runs {
     display: grid;
-    border-top: 1px solid var(--wfi-border);
+    gap: 0.5rem;
 }
 
 .wf-run-row {
-    border-bottom: 1px solid var(--wfi-border);
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-plate);
+}
+
+/* A run opened inside its row sits on the row's plate: no second plate. */
+.wf-run-row .wf-run-head,
+.wf-run-row .wf-group {
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.wf-run-row .wf-group {
+    padding-left: 0.75rem;
+    border-left: 1px solid var(--wfi-border);
 }
 
 .wf-run-line {
@@ -664,7 +784,7 @@ textarea.wf-input {
 
 @media (hover: hover) {
     .wf-run-line:hover {
-        background: var(--wfi-card);
+        background: var(--wfi-raised);
     }
 }
 
@@ -733,8 +853,8 @@ textarea.wf-input {
     justify-items: start;
     gap: 0.375rem;
     padding: 0.75rem;
-    border: 1px solid var(--wfi-border);
-    background: var(--wfi-bg);
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-plate);
 }
 
 .wf-version-head {
@@ -767,7 +887,7 @@ textarea.wf-input {
     gap: var(--wfi-gap);
     height: 100%;
     min-height: 36rem;
-    background: var(--wfi-bg);
+    background: var(--wfi-stage);
 }
 
 .wf-toolbar {
@@ -775,6 +895,9 @@ textarea.wf-input {
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem var(--wfi-gap);
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--wfi-border);
+    background: var(--wfi-surface);
 }
 
 .wf-toolbar-title {
@@ -807,7 +930,7 @@ textarea.wf-input {
     gap: var(--wfi-gap);
     padding: 0.75rem;
     border: 1px solid var(--wfi-accent);
-    background: var(--wfi-card);
+    background: var(--wfi-surface);
 }
 
 .wf-review-main {
@@ -856,7 +979,7 @@ textarea.wf-input {
 .wf-issues-panel {
     padding: 0.75rem;
     border: 1px solid var(--wfi-border);
-    background: var(--wfi-card);
+    background: var(--wfi-surface);
 }
 
 .wf-issues {
@@ -900,7 +1023,7 @@ textarea.wf-input {
     min-height: 0;
     padding: 0.75rem;
     overflow-y: auto;
-    background: var(--wfi-card);
+    background: var(--wfi-surface);
 }
 
 .wf-side--palette {
@@ -991,8 +1114,8 @@ textarea.wf-input {
     position: relative;
     min-height: 24rem;
     overflow: hidden;
-    background-color: var(--wfi-bg);
-    background-image: radial-gradient(circle, var(--wfi-border) 1px, transparent 1.5px);
+    background-color: var(--wfi-canvas);
+    background-image: radial-gradient(circle, var(--wfi-grid) 1px, var(--wfi-grid-shade) 1.5px, transparent 2.5px);
     cursor: grab;
     touch-action: none;
     user-select: none;
@@ -1031,6 +1154,23 @@ textarea.wf-input {
     stroke-dasharray: 6 4;
 }
 
+/* Drawn under each wire, wider and in the host's halo colour (see `--wf-wire-halo`). */
+.wf-wire-halo {
+    fill: none;
+    stroke: var(--wfi-halo);
+    stroke-width: 5;
+    pointer-events: none;
+}
+
+.wf-wire-halo--live {
+    stroke-dasharray: 6 4;
+}
+
+.wf-wire-halo--ref {
+    stroke-width: 4;
+    stroke-dasharray: 3 5;
+}
+
 .wf-wire-hit {
     fill: none;
     stroke: transparent;
@@ -1066,7 +1206,7 @@ textarea.wf-input {
     top: 0;
     left: 0;
     border: 1px solid var(--wfi-border);
-    background: var(--wfi-card);
+    background: var(--wfi-surface);
     cursor: default;
 }
 
@@ -1145,7 +1285,7 @@ textarea.wf-input {
     height: 12px;
     margin-top: -6px;
     border: 2px solid var(--wfi-text-3);
-    background: var(--wfi-card);
+    background: var(--wfi-surface);
     cursor: crosshair;
     pointer-events: auto;
 }
@@ -1181,12 +1321,16 @@ textarea.wf-input {
 
 .wf-canvas-empty {
     position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    padding: 1rem;
-    color: var(--wfi-text-3);
+    top: 50%;
+    left: 50%;
+    width: max-content;
+    max-width: calc(100% - 2rem);
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--wfi-border);
+    background: var(--wfi-surface);
+    color: var(--wfi-text-2);
     text-align: center;
+    translate: -50% -50%;
     pointer-events: none;
 }
 
@@ -1265,6 +1409,10 @@ textarea.wf-input {
 }
 
 .wf-steps-title {
+    justify-self: start;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-plate);
     font-family: var(--wfi-display);
     font-size: var(--wfi-md);
     font-weight: 600;
@@ -1279,8 +1427,8 @@ textarea.wf-input {
     display: grid;
     gap: 0.75rem;
     padding: 0.75rem;
-    border: 1px solid var(--wfi-border);
-    background: var(--wfi-card);
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-plate);
 }
 
 .wf-step[data-issue='error'] {
@@ -1409,6 +1557,21 @@ textarea.wf-input {
 
     .wf-input {
         transition: border-color 150ms ease;
+    }
+
+    .wf-pick-list {
+        animation: wf-pick-in 140ms ease-out;
+    }
+
+    .wf-pick-option {
+        transition: background-color 120ms ease;
+    }
+
+    @keyframes wf-pick-in {
+        from {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
     }
 
     .wf-switch,

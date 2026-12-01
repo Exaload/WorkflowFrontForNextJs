@@ -7,6 +7,7 @@ import type { ValidationIssue } from '../../contract/workflow.ts'
 import { describeCron } from '../../model/cron.ts'
 import { useWorkflows } from '../context.tsx'
 import { Chip, Switch } from '../ui.tsx'
+import { CredentialControl, ModelControl } from './PickerControls.tsx'
 import { ReferencePicker, referenceOptions } from './ReferencePicker.tsx'
 
 export interface NodeConfigFormProps {
@@ -22,7 +23,7 @@ export interface NodeConfigFormProps {
 const asText = (v: JsonValue | undefined): string => (v === undefined || v === null ? '' : typeof v === 'string' ? v : JSON.stringify(v))
 
 /** Kinds rendered by TextControl, which prints their help text itself, above the reference picker. */
-const TEXT_KINDS: ReadonlySet<ConfigField['kind']> = new Set(['text', 'textarea', 'code', 'credential', 'model'])
+const TEXT_KINDS: ReadonlySet<ConfigField['kind']> = new Set(['text', 'textarea', 'code', 'model'])
 
 interface FieldProps {
     field: ConfigField
@@ -133,6 +134,10 @@ function FieldControl(props: FieldProps & { id: string }) {
                 </>
             )
         }
+        case 'credential':
+            return <CredentialControl id={id} field={field} value={value} onChange={onChange} />
+        case 'model':
+            return <ModelControl id={id} field={field} value={value} onChange={onChange} fallback={<TextControl {...props} />} />
         default:
             return <TextControl {...props} />
     }

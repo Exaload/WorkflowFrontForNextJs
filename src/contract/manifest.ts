@@ -62,6 +62,10 @@ export interface ConfigField {
     max?: number
     /** `code` fields: language for highlighting (`python`, `json`...). */
     language?: string
+    /** `credential` fields: which `CredentialSlot.kind` it accepts. */
+    credentialKind?: string
+    /** `credential` fields: abilities the step needs from that slot (`gmail.send`). */
+    needs?: string[]
 }
 
 export interface NodeManifest {

@@ -1,6 +1,7 @@
 // Pure edits on a workflow graph. Nothing here knows about React: every function
 // returns a new graph and leaves its input untouched.
 
+import type { CredentialSlot } from '../contract/api.ts'
 import type {
     GraphEdge, GraphNode, GraphPosition, JsonValue, PortRef, WorkflowGraph,
 } from '../contract/graph.ts'
@@ -22,6 +23,7 @@ export type LocalIssueCode =
     | 'cycle'
     | 'no_trigger'
     | 'many_triggers'
+    | 'unknown_credential'
 
 export interface LocalIssueDetail {
     node?: string
@@ -322,18 +324,23 @@ const defaultSay: IssueSayer = (code, d) => {
         case 'cycle': return 'The steps loop back on themselves'
         case 'no_trigger': return 'The workflow has no trigger'
         case 'many_triggers': return `${d.node} is a second trigger`
+        case 'unknown_credential': return `Account of ${d.field} on ${d.node} is no longer connected`
     }
 }
 
-/** What backends check at save time, so the editor can flag it before a round trip. */
+/**
+ * What backends check at save time, so the editor can flag it before a round trip.
+ * `credentials` is the loaded slot list (null while unknown): a stored slot id missing from it is a warning.
+ */
 export function localIssues(
     graph: WorkflowGraph,
     manifests: NodeManifest[],
     say: IssueSayer = defaultSay,
+    credentials: CredentialSlot[] | null = null,
 ): ValidationIssue[] {
     const issues: ValidationIssue[] = []
-    const add = (code: LocalIssueCode, detail: LocalIssueDetail) => {
-        issues.push({ severity: 'error', code, message: say(code, detail), nodeId: detail.node ?? null })
+    const add = (code: LocalIssueCode, detail: LocalIssueDetail, severity: ValidationIssue['severity'] = 'error') => {
+        issues.push({ severity, code, message: say(code, detail), nodeId: detail.node ?? null })
     }
     let triggers = 0
     for (const node of graph.nodes) {
@@ -353,6 +360,11 @@ export function localIssues(
         for (const field of manifest.config) {
             if (field.required && isEmpty(node.config[field.key])) {
                 add('missing_config', { node: node.id, field: field.key })
+            }
+            const stored = node.config[field.key]
+            if (credentials && field.kind === 'credential' && typeof stored === 'string' && stored !== ''
+                && !credentials.some((s) => s.id === stored)) {
+                add('unknown_credential', { node: node.id, field: field.key }, 'warning')
             }
         }
     }

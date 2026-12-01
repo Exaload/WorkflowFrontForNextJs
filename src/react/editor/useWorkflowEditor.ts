@@ -23,7 +23,7 @@ function startGraph(workflow: Workflow): WorkflowGraph {
 
 /** Everything the editor screen holds: the workflow, the working graph and the actions on both. */
 export function useWorkflowEditor(workflowId: string) {
-    const { api, labels, manifests } = useWorkflows()
+    const { api, labels, manifests, credentials } = useWorkflows()
     const [workflow, setWorkflow] = useState<Workflow | null>(null)
     const [loadError, setLoadError] = useState<string | null>(null)
     const [graph, setGraph] = useState<WorkflowGraph>(emptyGraph())
@@ -80,11 +80,11 @@ export function useWorkflowEditor(workflowId: string) {
     }, [edit])
 
     const issues = useMemo<ValidationIssue[]>(() => {
-        const local = manifests ? localIssues(graph, manifests, labels.issueMessage) : []
+        const local = manifests ? localIssues(graph, manifests, labels.issueMessage, credentials) : []
         const seen = new Set(local.map((i) => `${i.code}:${i.nodeId ?? ''}`))
         const remote = (server ?? []).filter((i) => !seen.has(`${i.code}:${i.nodeId ?? ''}`))
         return [...local, ...remote]
-    }, [graph, manifests, server, labels])
+    }, [graph, manifests, server, labels, credentials])
     const hasErrors = issues.some((i) => i.severity === 'error')
 
     const fail = useCallback((err: unknown) => {

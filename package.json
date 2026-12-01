@@ -1,6 +1,6 @@
 {
     "name": "workflow-front",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "private": true,
     "type": "module",
     "description": "Workflows editor and run viewer for Next.js apps, plugged into one backend API per host.",

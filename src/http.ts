@@ -91,5 +91,7 @@ export function createHttpApi(options: HttpApiOptions): WorkflowApi {
         ),
         getRun: (runId) => request('GET', ROUTES.run(runId)),
         cancelRun: (runId) => request('POST', ROUTES.cancelRun(runId)),
+        listCredentials: () => request('GET', ROUTES.credentials()),
+        listModels: () => request('GET', ROUTES.models()),
     }
 }

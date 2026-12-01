@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { WorkflowApi } from '../contract/api.ts'
+import type { CredentialSlot, ModelOption, WorkflowApi } from '../contract/api.ts'
 import type { NodeManifest } from '../contract/manifest.ts'
 import { frLabels } from '../labels.ts'
 import type { WorkflowLabels } from '../labels.ts'
@@ -15,6 +15,12 @@ interface WorkflowsContextValue {
     manifests: NodeManifest[] | null
     manifestError: string | null
     reloadManifests: () => void
+    /** Null until loaded, and after a failed load (pickers then stay quiet). */
+    credentials: CredentialSlot[] | null
+    /** Empty until loaded or when the host offers none: `model` fields fall back to free text. */
+    models: ModelOption[]
+    /** Host page where the person connects accounts, used when a slot gives no link of its own. */
+    manageAccountsHref?: string
 }
 
 const WorkflowsContext = createContext<WorkflowsContextValue | null>(null)
@@ -22,13 +28,16 @@ const WorkflowsContext = createContext<WorkflowsContextValue | null>(null)
 export interface WorkflowsProviderProps {
     api: WorkflowApi
     labels?: WorkflowLabels
+    manageAccountsHref?: string
     children: ReactNode
 }
 
-export function WorkflowsProvider({ api, labels = frLabels, children }: WorkflowsProviderProps) {
+export function WorkflowsProvider({ api, labels = frLabels, manageAccountsHref, children }: WorkflowsProviderProps) {
     const [manifests, setManifests] = useState<NodeManifest[] | null>(null)
     const [manifestError, setManifestError] = useState<string | null>(null)
     const [attempt, setAttempt] = useState(0)
+    const [credentials, setCredentials] = useState<CredentialSlot[] | null>(null)
+    const [models, setModels] = useState<ModelOption[]>([])
 
     useEffect(() => {
         let alive = true
@@ -40,10 +49,37 @@ export function WorkflowsProvider({ api, labels = frLabels, children }: Workflow
         return () => { alive = false }
     }, [api, labels.errorGeneric, attempt])
 
+    useEffect(() => {
+        let alive = true
+        api.listModels().then(
+            (list) => { if (alive) setModels(list) },
+            () => { /* free text stays available */ },
+        )
+        return () => { alive = false }
+    }, [api])
+
+    // Accounts load once, then again whenever the window regains focus (the person may have
+    // connected one in another tab). A failed refresh keeps the last list.
+    useEffect(() => {
+        let alive = true
+        const refresh = () => {
+            api.listCredentials().then(
+                (list) => { if (alive) setCredentials(list) },
+                () => { /* keep the last list */ },
+            )
+        }
+        refresh()
+        window.addEventListener('focus', refresh)
+        return () => {
+            alive = false
+            window.removeEventListener('focus', refresh)
+        }
+    }, [api])
+
     const reloadManifests = useCallback(() => setAttempt((n) => n + 1), [])
     const value = useMemo(
-        () => ({ api, labels, manifests, manifestError, reloadManifests }),
-        [api, labels, manifests, manifestError, reloadManifests],
+        () => ({ api, labels, manifests, manifestError, reloadManifests, credentials, models, manageAccountsHref }),
+        [api, labels, manifests, manifestError, reloadManifests, credentials, models, manageAccountsHref],
     )
     return (
         <WorkflowsContext.Provider value={value}>

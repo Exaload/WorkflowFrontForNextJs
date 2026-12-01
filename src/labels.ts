@@ -101,6 +101,14 @@ export interface WorkflowLabels {
     requiredField: string
     choose: string
     capabilityNames: Record<Capability, string>
+    /** Plain name of an ability such as `gmail.send`; unknown ones come back as written. */
+    abilityName: (ability: string) => string
+    credentialNone: string
+    credentialManage: string
+    credentialReconnect: string
+    credentialMissing: string
+    /** Warning under an account that lacks what the step needs; `abilities` is a joined list of names. */
+    credentialLacks: (abilities: string) => string
     cron: CronLabels
 
     // Step list (narrow screens)
@@ -145,6 +153,15 @@ export interface WorkflowLabels {
     versionRestore: string
     versionRestored: string
     versionsEmpty: string
+}
+
+/** `drive.read` becomes "Drive (read)": known services and verbs are translated, others stay as written. */
+function abilityNamer(services: Record<string, string>, verbs: Record<string, string>): (ability: string) => string {
+    return (ability) => {
+        const [service, verb] = ability.split('.', 2)
+        if (!service || !verb) return ability
+        return `${services[service] ?? service} (${verbs[verb] ?? verb})`
+    }
 }
 
 export const frLabels: WorkflowLabels = {
@@ -202,6 +219,7 @@ export const frLabels: WorkflowLabels = {
             case 'cycle': return 'Les étapes forment une boucle'
             case 'no_trigger': return 'Il manque un déclencheur'
             case 'many_triggers': return 'Un seul déclencheur est permis'
+            case 'unknown_credential': return 'Le compte choisi n’est plus relié'
         }
     },
 
@@ -245,6 +263,15 @@ export const frLabels: WorkflowLabels = {
         llm: 'Utilise un modèle de langage',
         code: 'Exécute du code',
     },
+    abilityName: abilityNamer(
+        { drive: 'Drive', gmail: 'Gmail', calendar: 'Agenda', contacts: 'Contacts', icloud: 'iCloud', device: 'Appareil' },
+        { read: 'lecture', write: 'écriture', send: 'envoi', delete: 'suppression', run: 'exécution' },
+    ),
+    credentialNone: 'Aucun compte relié.',
+    credentialManage: 'Gérer mes comptes',
+    credentialReconnect: 'à reconnecter',
+    credentialMissing: 'Compte introuvable',
+    credentialLacks: (abilities) => `Ce compte ne permet pas : ${abilities}`,
     cron: {
         everyMinute: 'Toutes les minutes',
         everyMinutes: (n) => `Toutes les ${n} minutes`,
@@ -372,6 +399,7 @@ export const enLabels: WorkflowLabels = {
             case 'cycle': return 'The steps loop back on themselves'
             case 'no_trigger': return 'A trigger is missing'
             case 'many_triggers': return 'Only one trigger is allowed'
+            case 'unknown_credential': return 'The chosen account is no longer connected'
         }
     },
 
@@ -415,6 +443,15 @@ export const enLabels: WorkflowLabels = {
         llm: 'Uses a language model',
         code: 'Runs code',
     },
+    abilityName: abilityNamer(
+        { drive: 'Drive', gmail: 'Gmail', calendar: 'Calendar', contacts: 'Contacts', icloud: 'iCloud', device: 'Device' },
+        { read: 'read', write: 'write', send: 'send', delete: 'delete', run: 'run' },
+    ),
+    credentialNone: 'No account connected.',
+    credentialManage: 'Manage my accounts',
+    credentialReconnect: 'reconnect needed',
+    credentialMissing: 'Account not found',
+    credentialLacks: (abilities) => `This account does not allow: ${abilities}`,
     cron: {
         everyMinute: 'Every minute',
         everyMinutes: (n) => `Every ${n} minutes`,

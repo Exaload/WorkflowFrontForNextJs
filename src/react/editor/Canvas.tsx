@@ -255,6 +255,7 @@ export function Canvas({ graph, manifests, selectedId, issues, onSelect, onEdit,
                             <g key={edge.id} className="wf-wire-group" data-wf-wire={edge.id}>
                                 <title>{labels.removeWire}</title>
                                 <path className="wf-wire-hit" d={d} />
+                                <path className="wf-wire-halo" d={d} />
                                 <path className="wf-wire" d={d} />
                             </g>
                         )
@@ -268,6 +269,7 @@ export function Canvas({ graph, manifests, selectedId, issues, onSelect, onEdit,
                             <g key={`${ref.from}>${ref.to}`} className="wf-wire-group wf-wire-group--ref">
                                 <title>{labels.referenceWire}</title>
                                 <path className="wf-wire-hit wf-wire-hit--ref" d={d} />
+                                <path className="wf-wire-halo wf-wire-halo--ref" d={d} />
                                 <path className="wf-wire wf-wire--ref" d={d} />
                             </g>
                         )
@@ -276,7 +278,13 @@ export function Canvas({ graph, manifests, selectedId, issues, onSelect, onEdit,
                         const from = findNode(graph, wiring.from.node)
                         if (!from) return null
                         const start = portPoint(from, manifestFor(from, manifests), 'out', wiring.from.port)
-                        return <path className="wf-wire wf-wire--live" d={wirePath(start, wiring.to)} />
+                        const d = wirePath(start, wiring.to)
+                        return (
+                            <>
+                                <path className="wf-wire-halo wf-wire-halo--live" d={d} />
+                                <path className="wf-wire wf-wire--live" d={d} />
+                            </>
+                        )
                     })() : null}
                 </svg>
                 {graph.nodes.map((node) => {
