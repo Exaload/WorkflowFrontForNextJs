@@ -17,7 +17,7 @@ export interface RunListProps {
 }
 
 export function RunList({ workflowId, onOpenRun }: RunListProps) {
-    const { api, labels } = useWorkflows()
+    const { api, labels, cx } = useWorkflows()
     const first = useLoad(() => api.listRuns({ workflowId }), [api, workflowId])
     const [more, setMore] = useState<RunSummary[]>([])
     const [cursor, setCursor] = useState<string | null | undefined>(undefined)
@@ -66,7 +66,7 @@ export function RunList({ workflowId, onOpenRun }: RunListProps) {
                         const open = openId === run.id
                         const seconds = secondsBetween(run.startedAt, run.finishedAt)
                         return (
-                            <li key={run.id} className="wf-run-row">
+                            <li key={run.id} className={cx('wf-run-row', 'plate')}>
                                 <button
                                     type="button"
                                     className="wf-run-line"
@@ -85,7 +85,7 @@ export function RunList({ workflowId, onOpenRun }: RunListProps) {
                     })}
                 </ul>
             )}
-            {next ? <button type="button" className="wf-btn" onClick={loadMore}>{labels.loadMore}</button> : null}
+            {next ? <button type="button" className={cx('wf-btn', 'button')} onClick={loadMore}>{labels.loadMore}</button> : null}
         </LoadState>
     )
 }

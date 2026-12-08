@@ -78,12 +78,12 @@ export function LoadState(props: {
     onRetry: () => void
     children: ReactNode
 }) {
-    const { labels } = useWorkflows()
+    const { labels, cx } = useWorkflows()
     if (props.error && !props.hasData) {
         return (
             <div className="wf-state" role="alert">
                 <p>{props.error}</p>
-                <button type="button" className="wf-btn" onClick={props.onRetry}>{labels.retry}</button>
+                <button type="button" className={cx('wf-btn', 'button')} onClick={props.onRetry}>{labels.retry}</button>
             </div>
         )
     }
@@ -100,7 +100,7 @@ export function LoadState(props: {
 
 /** A panel over its container (full screen on phones) with an exit animation. */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-    const { labels } = useWorkflows()
+    const { labels, cx } = useWorkflows()
     const [closing, setClosing] = useState(false)
     const ref = useRef<HTMLDivElement>(null)
 
@@ -128,11 +128,11 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
                 role="dialog"
                 aria-modal="true"
                 aria-label={title}
-                className="wf-sheet-panel"
+                className={cx('wf-sheet-panel', 'plate')}
             >
                 <header className="wf-sheet-head">
                     <h2 className="wf-sheet-title">{title}</h2>
-                    <button type="button" className="wf-btn wf-btn--ghost" onClick={close}>{labels.close}</button>
+                    <button type="button" className={cx('wf-btn wf-btn--ghost', 'button')} onClick={close}>{labels.close}</button>
                 </header>
                 <div className="wf-sheet-body">{children}</div>
             </div>

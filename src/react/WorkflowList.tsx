@@ -18,7 +18,7 @@ export interface WorkflowListProps {
 }
 
 export function WorkflowList({ onOpen, onOpenRun }: WorkflowListProps) {
-    const { api, labels } = useWorkflows()
+    const { api, labels, cx } = useWorkflows()
     const [archived, setArchived] = useState(false)
     const [busy, setBusy] = useState(false)
     const [problem, setProblem] = useState<string | null>(null)
@@ -52,12 +52,12 @@ export function WorkflowList({ onOpen, onOpenRun }: WorkflowListProps) {
 
     return (
         <section className="wf-list">
-            <div className="wf-list-head">
+            <div className={cx('wf-list-head', 'plate')}>
                 <div className="wf-check">
                     <Switch checked={archived} label={labels.showArchived} onChange={setArchived} />
                     <span>{labels.showArchived}</span>
                 </div>
-                <button type="button" className="wf-btn wf-btn--primary" disabled={busy} onClick={create}>
+                <button type="button" className={cx('wf-btn wf-btn--primary', 'primary')} disabled={busy} onClick={create}>
                     {labels.newWorkflow}
                 </button>
             </div>
@@ -100,7 +100,7 @@ interface RowProps {
 }
 
 function Row({ item, onOpen, onOpenRun, onToggle }: RowProps) {
-    const { labels } = useWorkflows()
+    const { labels, cx } = useWorkflows()
     const run = item.lastRun
     const lastRun = run ? (
         <span className="wf-row-run">
@@ -110,7 +110,7 @@ function Row({ item, onOpen, onOpenRun, onToggle }: RowProps) {
     ) : <span className="wf-row-run wf-muted">{labels.neverRun}</span>
 
     return (
-        <li className="wf-row">
+        <li className={cx('wf-row', 'plate')}>
             <button type="button" className="wf-row-main" onClick={() => onOpen(item.id)}>
                 <span className="wf-row-name">{item.name}</span>
                 {item.description ? <span className="wf-row-desc">{item.description}</span> : null}

@@ -17,7 +17,7 @@ export interface VersionHistoryProps {
 }
 
 export function VersionHistory({ workflowId, onRestored }: VersionHistoryProps) {
-    const { api, labels } = useWorkflows()
+    const { api, labels, cx } = useWorkflows()
     const list = useLoad(() => api.listVersions(workflowId), [api, workflowId])
     const [busy, setBusy] = useState<string | null>(null)
     const [message, setMessage] = useState<{ tone: 'good' | 'bad'; text: string } | null>(null)
@@ -44,7 +44,7 @@ export function VersionHistory({ workflowId, onRestored }: VersionHistoryProps) 
             {versions.length === 0 ? <p className="wf-muted">{labels.versionsEmpty}</p> : (
                 <ul className="wf-versions">
                     {versions.map((v) => (
-                        <li key={v.id} className="wf-version">
+                        <li key={v.id} className={cx('wf-version', 'plate')}>
                             <div className="wf-version-head">
                                 <span className="wf-version-name">{labels.versionNumber(v.number)}</span>
                                 <Chip tone={STATE_TONE[v.state]}>{labels.versionState[v.state]}</Chip>
@@ -59,7 +59,7 @@ export function VersionHistory({ workflowId, onRestored }: VersionHistoryProps) 
                             {v.state === 'draft' ? null : (
                                 <button
                                     type="button"
-                                    className="wf-btn"
+                                    className={cx('wf-btn', 'button')}
                                     disabled={busy !== null}
                                     onClick={() => restore(v)}
                                 >

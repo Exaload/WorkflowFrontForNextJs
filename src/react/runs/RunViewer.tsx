@@ -65,7 +65,7 @@ export interface RunViewerProps {
 }
 
 export function RunViewer({ runId, workflowName, onBack }: RunViewerProps) {
-    const { api, labels, manifests } = useWorkflows()
+    const { api, labels, manifests, cx } = useWorkflows()
     const [run, setRun] = useState<Run | null>(null)
     const [error, setError] = useState<string | null>(null)
     const [attempt, setAttempt] = useState(0)
@@ -140,7 +140,7 @@ export function RunViewer({ runId, workflowName, onBack }: RunViewerProps) {
                                 : null}
                         </p>
                         {ACTIVE.has(run.status) ? (
-                            <button type="button" className="wf-btn" onClick={cancel}>{labels.runCancel}</button>
+                            <button type="button" className={cx('wf-btn', 'button')} onClick={cancel}>{labels.runCancel}</button>
                         ) : null}
                     </header>
                     {run.error ? <Notice tone="bad">{run.error}</Notice> : null}

@@ -34,6 +34,7 @@ interface FieldProps {
 
 /** Text-like control that remembers its caret, so a picked reference lands where the person was typing. */
 function TextControl({ field, value, onChange, refs, id }: FieldProps & { id: string }) {
+    const { cx } = useWorkflows()
     const el = useRef<HTMLInputElement & HTMLTextAreaElement>(null)
     const caret = useRef<[number, number] | null>(null)
     const text = asText(value)
@@ -65,7 +66,7 @@ function TextControl({ field, value, onChange, refs, id }: FieldProps & { id: st
             {multiline ? (
                 <textarea
                     {...shared}
-                    className={field.kind === 'code' ? 'wf-input wf-input--code' : 'wf-input'}
+                    className={cx(field.kind === 'code' ? 'wf-input wf-input--code' : 'wf-input', 'input')}
                     rows={field.kind === 'code' ? 8 : 4}
                     spellCheck={field.kind === 'code' ? false : undefined}
                     data-language={field.language}
@@ -73,7 +74,7 @@ function TextControl({ field, value, onChange, refs, id }: FieldProps & { id: st
             ) : (
                 <input
                     {...shared}
-                    className="wf-input"
+                    className={cx('wf-input', 'input')}
                     type="text"
                     autoComplete="off"
                 />
@@ -85,7 +86,7 @@ function TextControl({ field, value, onChange, refs, id }: FieldProps & { id: st
 }
 
 function FieldControl(props: FieldProps & { id: string }) {
-    const { labels } = useWorkflows()
+    const { labels, cx } = useWorkflows()
     const { field, value, onChange, id } = props
     switch (field.kind) {
         case 'boolean':
@@ -94,7 +95,7 @@ function FieldControl(props: FieldProps & { id: string }) {
             return (
                 <input
                     id={id}
-                    className="wf-input"
+                    className={cx('wf-input', 'input')}
                     type="number"
                     inputMode="decimal"
                     min={field.min}
@@ -108,7 +109,7 @@ function FieldControl(props: FieldProps & { id: string }) {
             return (
                 <select
                     id={id}
-                    className="wf-input wf-select"
+                    className={cx('wf-input wf-select', 'select')}
                     value={typeof value === 'string' ? value : ''}
                     onChange={(e) => onChange(e.target.value)}
                 >
@@ -122,7 +123,7 @@ function FieldControl(props: FieldProps & { id: string }) {
                 <>
                     <input
                         id={id}
-                        className="wf-input"
+                        className={cx('wf-input', 'input')}
                         type="text"
                         autoComplete="off"
                         spellCheck={false}
@@ -159,7 +160,7 @@ function Field({ field, value, onChange, refs }: FieldProps) {
 }
 
 export function NodeConfigForm({ node, manifest, graph, issues, onPatch, onRename, onDelete }: NodeConfigFormProps) {
-    const { labels, manifests } = useWorkflows()
+    const { labels, manifests, cx } = useWorkflows()
     const nameId = useId()
     const refs = referenceOptions(graph, node.id, manifests ?? [], labels)
     const mine = issues.filter((i) => i.nodeId === node.id)
@@ -177,7 +178,7 @@ export function NodeConfigForm({ node, manifest, graph, issues, onPatch, onRenam
                 <label className="wf-field-label" htmlFor={nameId}>{labels.stepName}</label>
                 <input
                     id={nameId}
-                    className="wf-input"
+                    className={cx('wf-input', 'input')}
                     type="text"
                     autoComplete="off"
                     placeholder={manifest?.label}
@@ -199,7 +200,7 @@ export function NodeConfigForm({ node, manifest, graph, issues, onPatch, onRenam
                     {manifest.capabilities.map((c) => <Chip key={c}>{labels.capabilityNames[c]}</Chip>)}
                 </p>
             ) : null}
-            <button type="button" className="wf-btn wf-btn--danger" onClick={onDelete}>{labels.deleteStep}</button>
+            <button type="button" className={cx('wf-btn wf-btn--danger', 'danger')} onClick={onDelete}>{labels.deleteStep}</button>
         </form>
     )
 }

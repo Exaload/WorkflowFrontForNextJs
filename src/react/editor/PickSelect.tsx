@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
+import { useWorkflows } from '../context.tsx'
 
 export interface PickOption {
     value: string
@@ -25,6 +26,7 @@ export interface PickSelectProps {
 
 /** A listbox that never opens the browser's own popup, so it looks the same everywhere. */
 export function PickSelect({ id, value, options, placeholder, missingLabel, onChange }: PickSelectProps) {
+    const { cx } = useWorkflows()
     const [open, setOpen] = useState(false)
     const [active, setActive] = useState(-1)
     const root = useRef<HTMLDivElement>(null)
@@ -81,7 +83,7 @@ export function PickSelect({ id, value, options, placeholder, missingLabel, onCh
             <button
                 id={id}
                 type="button"
-                className="wf-input wf-select wf-pick-trigger"
+                className={cx('wf-input wf-select wf-pick-trigger', 'select')}
                 data-empty={!current}
                 aria-haspopup="listbox"
                 aria-expanded={open}

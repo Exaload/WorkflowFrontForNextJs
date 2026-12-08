@@ -46,7 +46,7 @@ export interface CanvasProps {
 const clampZoom = (k: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, k))
 
 export function Canvas({ graph, manifests, selectedId, issues, onSelect, onEdit, onRemove, onNotice }: CanvasProps) {
-    const { labels } = useWorkflows()
+    const { labels, cx } = useWorkflows()
     const box = useRef<HTMLDivElement>(null)
     const [view, setView] = useState<View>({ x: 40, y: 40, k: 1 })
     const viewRef = useRef(view)
@@ -295,7 +295,7 @@ export function Canvas({ graph, manifests, selectedId, issues, onSelect, onEdit,
                     return (
                         <div
                             key={node.id}
-                            className="wf-node"
+                            className={cx('wf-node', 'plate')}
                             data-wf-node={node.id}
                             data-selected={node.id === selectedId}
                             data-issue={found.length === 0 ? undefined : bad ? 'error' : 'warning'}
@@ -346,12 +346,12 @@ export function Canvas({ graph, manifests, selectedId, issues, onSelect, onEdit,
             </div>
             {graph.nodes.length === 0 ? <p className="wf-canvas-empty">{labels.canvasEmpty}</p> : null}
             <div className="wf-canvas-tools">
-                <button type="button" className="wf-btn wf-btn--icon" aria-label={labels.zoomIn} title={labels.zoomIn} onClick={() => zoomAt(centre().x, centre().y, 1.2)}>+</button>
-                <button type="button" className="wf-btn wf-btn--icon" aria-label={labels.zoomOut} title={labels.zoomOut} onClick={() => zoomAt(centre().x, centre().y, 1 / 1.2)}>-</button>
-                <button type="button" className="wf-btn" onClick={() => fit(graph)}>{labels.fitView}</button>
+                <button type="button" className={cx('wf-btn wf-btn--icon', 'button')} aria-label={labels.zoomIn} title={labels.zoomIn} onClick={() => zoomAt(centre().x, centre().y, 1.2)}>+</button>
+                <button type="button" className={cx('wf-btn wf-btn--icon', 'button')} aria-label={labels.zoomOut} title={labels.zoomOut} onClick={() => zoomAt(centre().x, centre().y, 1 / 1.2)}>-</button>
+                <button type="button" className={cx('wf-btn', 'button')} onClick={() => fit(graph)}>{labels.fitView}</button>
                 <button
                     type="button"
-                    className="wf-btn"
+                    className={cx('wf-btn', 'button')}
                     onClick={() => {
                         const next = autoLayout(graph, manifests)
                         onEdit(() => next)

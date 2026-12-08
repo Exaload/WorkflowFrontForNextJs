@@ -8,7 +8,7 @@ export { manageHref, missingAbilities, slotsForField } from './model/credentials
 export { describeCron } from './model/cron.ts'
 export { diffGraphs } from './model/diff.ts'
 export { WorkflowsProvider, useWorkflows } from './react/context.tsx'
-export type { WorkflowsProviderProps } from './react/context.tsx'
+export type { ClassSlot, WorkflowClasses, WorkflowsProviderProps } from './react/context.tsx'
 export { WorkflowList } from './react/WorkflowList.tsx'
 export type { WorkflowListProps } from './react/WorkflowList.tsx'
 export { WorkflowEditor } from './react/editor/WorkflowEditor.tsx'

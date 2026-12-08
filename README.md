@@ -7,6 +7,7 @@ Workflows editor and run viewer for Next.js (React 19) apps. The library holds n
 - `src/model/`: pure graph logic with no React (`graphOps`, `geometry`, `cron`, `diff`).
 - `src/react/`: the components. `src/labels.ts`: every visible string (`frLabels`, `enLabels`).
 - `src/styles/workflows.css`: `.wf-*` classes; a host sets `--wf-*` or `--exa-*` custom properties on an ancestor.
+- `classes` on `WorkflowsProvider` adds a host design system's classes to buttons (`button`, `primary`, `danger`), plates (`plate`: list rows, panels, nodes, steps, sheets) and fields (`input`, `select`). The library sheet is unlayered: a host whose kit sits in a cascade layer hands the paint back with `revert-layer` (Loic: `components/workflows/workflowsTheme.css`).
 
 Consumed from source (`transpilePackages: ['workflow-front']` in the host's `next.config`):
 

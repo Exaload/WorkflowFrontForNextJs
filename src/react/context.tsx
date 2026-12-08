@@ -21,7 +21,24 @@ interface WorkflowsContextValue {
     models: ModelOption[]
     /** Host page where the person connects accounts, used when a slot gives no link of its own. */
     manageAccountsHref?: string
+    /** `cx('wf-row', 'plate')` gives `'wf-row'` plus the host's plate classes, if any. */
+    cx: (base: string, slot: ClassSlot) => string
 }
+
+/** Host design-system classes added next to the library's own: a button, the main action, a destructive
+ * action, the plates (list rows, panels, nodes, steps, sheets) and the fields. The library CSS still sets layout. */
+export interface WorkflowClasses {
+    button?: string
+    primary?: string
+    danger?: string
+    plate?: string
+    /** Text fields and textareas. */
+    input?: string
+    /** Native selects and the account / model pickers' trigger. */
+    select?: string
+}
+
+export type ClassSlot = keyof WorkflowClasses
 
 const WorkflowsContext = createContext<WorkflowsContextValue | null>(null)
 
@@ -29,10 +46,11 @@ export interface WorkflowsProviderProps {
     api: WorkflowApi
     labels?: WorkflowLabels
     manageAccountsHref?: string
+    classes?: WorkflowClasses
     children: ReactNode
 }
 
-export function WorkflowsProvider({ api, labels = frLabels, manageAccountsHref, children }: WorkflowsProviderProps) {
+export function WorkflowsProvider({ api, labels = frLabels, manageAccountsHref, classes, children }: WorkflowsProviderProps) {
     const [manifests, setManifests] = useState<NodeManifest[] | null>(null)
     const [manifestError, setManifestError] = useState<string | null>(null)
     const [attempt, setAttempt] = useState(0)
@@ -77,9 +95,19 @@ export function WorkflowsProvider({ api, labels = frLabels, manageAccountsHref, 
     }, [api])
 
     const reloadManifests = useCallback(() => setAttempt((n) => n + 1), [])
+    const button = classes?.button
+    const primary = classes?.primary
+    const danger = classes?.danger
+    const plate = classes?.plate
+    const input = classes?.input
+    const select = classes?.select
+    const cx = useCallback((base: string, slot: ClassSlot) => {
+        const extra = { button, primary, danger, plate, input, select }[slot]
+        return extra ? `${base} ${extra}` : base
+    }, [button, primary, danger, plate, input, select])
     const value = useMemo(
-        () => ({ api, labels, manifests, manifestError, reloadManifests, credentials, models, manageAccountsHref }),
-        [api, labels, manifests, manifestError, reloadManifests, credentials, models, manageAccountsHref],
+        () => ({ api, labels, manifests, manifestError, reloadManifests, credentials, models, manageAccountsHref, cx }),
+        [api, labels, manifests, manifestError, reloadManifests, credentials, models, manageAccountsHref, cx],
     )
     return (
         <WorkflowsContext.Provider value={value}>

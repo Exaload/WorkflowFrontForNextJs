@@ -28,7 +28,7 @@ export interface WorkflowEditorProps {
 }
 
 export function WorkflowEditor({ workflowId, onOpenRun, onRestored, backHref, onBack }: WorkflowEditorProps) {
-    const { labels, manifestError, reloadManifests } = useWorkflows()
+    const { labels, manifestError, reloadManifests, cx } = useWorkflows()
     const editor = useWorkflowEditor(workflowId)
     const narrow = useMediaQuery('(max-width: 767px)')
     const [selected, setSelected] = useState<string | null>(null)
@@ -53,30 +53,30 @@ export function WorkflowEditor({ workflowId, onOpenRun, onRestored, backHref, on
         <LoadState loading={!ready && !error} error={error} hasData={ready} onRetry={retry}>
             {workflow && manifests ? (
                 <div className="wf-editor">
-                    <div className="wf-toolbar" role="toolbar" aria-label={workflow.name}>
+                    <div className={cx('wf-toolbar', 'plate')} role="toolbar" aria-label={workflow.name}>
                         <BackLink href={backHref} onBack={onBack} />
                         <h1 className="wf-toolbar-title">{workflow.name}</h1>
                         {editor.dirty ? <span className="wf-dirty">{labels.unsaved}</span> : null}
                         <div className="wf-toolbar-actions">
-                            <button type="button" className="wf-btn" disabled={busy !== null || !editor.dirty} onClick={() => void editor.save()}>
+                            <button type="button" className={cx('wf-btn', 'button')} disabled={busy !== null || !editor.dirty} onClick={() => void editor.save()}>
                                 {labels.saveDraft}
                             </button>
-                            <button type="button" className="wf-btn" disabled={busy !== null} onClick={() => void editor.check()}>
+                            <button type="button" className={cx('wf-btn', 'button')} disabled={busy !== null} onClick={() => void editor.check()}>
                                 {labels.check}
                             </button>
-                            <button type="button" className="wf-btn" disabled={busy !== null || graph.nodes.length === 0} onClick={() => void dryRun()}>
+                            <button type="button" className={cx('wf-btn', 'button')} disabled={busy !== null || graph.nodes.length === 0} onClick={() => void dryRun()}>
                                 {labels.dryRun}
                             </button>
                             <button
                                 type="button"
-                                className="wf-btn wf-btn--primary"
+                                className={cx('wf-btn wf-btn--primary', 'primary')}
                                 disabled={busy !== null || editor.hasErrors || (!editor.dirty && !workflow.hasDraft)}
                                 title={editor.hasErrors ? labels.promoteBlocked : undefined}
                                 onClick={() => void editor.promote()}
                             >
                                 {labels.promote}
                             </button>
-                            <button type="button" className="wf-btn" onClick={() => setPanel('versions')}>{labels.versions}</button>
+                            <button type="button" className={cx('wf-btn', 'button')} onClick={() => setPanel('versions')}>{labels.versions}</button>
                         </div>
                     </div>
                     <div className="wf-notice-slot" aria-live="polite">
@@ -110,7 +110,7 @@ export function WorkflowEditor({ workflowId, onOpenRun, onRestored, backHref, on
                         />
                     ) : (
                         <div className="wf-editor-body">
-                            <aside className="wf-side wf-side--palette">
+                            <aside className={cx('wf-side wf-side--palette', 'plate')}>
                                 <h2 className="wf-side-title">{labels.paletteTitle}</h2>
                                 <Palette manifests={manifests} onAdd={(m) => setSelected(editor.add(m))} />
                             </aside>
@@ -127,7 +127,7 @@ export function WorkflowEditor({ workflowId, onOpenRun, onRestored, backHref, on
                                 }}
                                 onNotice={(text) => editor.setNotice({ tone: 'bad', text })}
                             />
-                            <aside className="wf-side wf-side--form">
+                            <aside className={cx('wf-side wf-side--form', 'plate')}>
                                 {selectedNode ? (
                                     <NodeConfigForm
                                         key={selectedNode.id}

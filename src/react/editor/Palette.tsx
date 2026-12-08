@@ -10,7 +10,7 @@ export function NodeIcon({ icon }: { icon?: string }) {
 
 /** Node types grouped by category, with a search box. Unavailable types stay visible, disabled. */
 export function Palette({ manifests, onAdd }: { manifests: NodeManifest[]; onAdd: (manifest: NodeManifest) => void }) {
-    const { labels } = useWorkflows()
+    const { labels, cx } = useWorkflows()
     const [query, setQuery] = useState('')
 
     const groups = useMemo(() => {
@@ -25,7 +25,7 @@ export function Palette({ manifests, onAdd }: { manifests: NodeManifest[]; onAdd
     return (
         <div className="wf-palette">
             <input
-                className="wf-input"
+                className={cx('wf-input', 'input')}
                 type="search"
                 autoComplete="off"
                 aria-label={labels.paletteSearch}

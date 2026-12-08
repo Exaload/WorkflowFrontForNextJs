@@ -36,7 +36,7 @@ const key = (node: string, port: string) => `${node}::${port}`
 
 export function StepList(props: StepListProps) {
     const { graph, manifests, issues, allIssues, onEdit, onAdd, onRemove, onNotice } = props
-    const { labels } = useWorkflows()
+    const { labels, cx } = useWorkflows()
     const [adding, setAdding] = useState(false)
     const [editing, setEditing] = useState<string | null>(null)
     const order = topologicalOrder(graph, manifests)
@@ -69,7 +69,7 @@ export function StepList(props: StepListProps) {
                     })}
                 </ol>
             )}
-            <button type="button" className="wf-btn wf-btn--primary wf-steps-add" onClick={() => setAdding(true)}>
+            <button type="button" className={cx('wf-btn wf-btn--primary wf-steps-add', 'primary')} onClick={() => setAdding(true)}>
                 {labels.addStep}
             </button>
             {adding ? (
@@ -114,7 +114,7 @@ interface StepProps extends Pick<StepListProps, 'graph' | 'manifests' | 'onEdit'
 }
 
 function Step({ number, node, earlier, references, stepIssues, graph, manifests, onEdit, onNotice, onOpen }: StepProps) {
-    const { labels } = useWorkflows()
+    const { labels, cx } = useWorkflows()
     const manifest = manifestFor(node, manifests)
 
     // Every output of an earlier step is a possible source for this step's inputs.
@@ -140,13 +140,13 @@ function Step({ number, node, earlier, references, stepIssues, graph, manifests,
     }
 
     return (
-        <li className="wf-step" data-issue={stepIssues.length > 0 ? stepIssues[0]?.severity : undefined}>
+        <li className={cx('wf-step', 'plate')} data-issue={stepIssues.length > 0 ? stepIssues[0]?.severity : undefined}>
             <div className="wf-step-head">
                 <div className="wf-step-name">
                     <span className="wf-step-number">{labels.stepNumber(number)}</span>
                     <span className="wf-step-title">{nodeTitle(node, manifests)}</span>
                 </div>
-                <button type="button" className="wf-btn" onClick={onOpen}>{labels.editStep}</button>
+                <button type="button" className={cx('wf-btn', 'button')} onClick={onOpen}>{labels.editStep}</button>
             </div>
             {stepIssues.length > 0 ? (
                 <ul className="wf-form-issues">
@@ -185,7 +185,7 @@ function Step({ number, node, earlier, references, stepIssues, graph, manifests,
                         ) : null}
                         <select
                             id={`${node.id}-${port.id}`}
-                            className="wf-input wf-select"
+                            className={cx('wf-input wf-select', 'select')}
                             value={port.many ? '' : used.values().next().value ?? ''}
                             onChange={(e) => wire(port, e.target.value, port.many ? null : wires[0]?.id ?? null)}
                         >

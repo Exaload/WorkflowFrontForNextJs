@@ -21,14 +21,14 @@ export interface ReviewBarProps {
 
 /** Shown when the agent wrote the waiting draft: what changed, what the validator says, and the two choices. */
 export function ReviewBar({ workflow, draft, busy, blocked, onPromote, onDiscard }: ReviewBarProps) {
-    const { api, labels } = useWorkflows()
+    const { api, labels, cx } = useWorkflows()
     const diff = useMemo(() => diffGraphs(workflow.live?.graph, draft.graph), [workflow.live, draft.graph])
     const report = useLoad(() => api.validate(draft.graph), [api, draft.id])
     const reportErrors = report.data?.some((i) => i.severity === 'error') ?? false
     const unchanged = diff.added.length + diff.removed.length + diff.changed.length + diff.wires === 0
 
     return (
-        <section className="wf-review" aria-label={labels.reviewTitle(labels.agent)}>
+        <section className={cx('wf-review', 'plate')} aria-label={labels.reviewTitle(labels.agent)}>
             <div className="wf-review-main">
                 <h2 className="wf-review-title">{labels.reviewTitle(labels.agent)}</h2>
                 <p className="wf-review-meta">{formatDate(draft.createdAt, labels.locale)}</p>
@@ -49,14 +49,14 @@ export function ReviewBar({ workflow, draft, busy, blocked, onPromote, onDiscard
             <div className="wf-review-actions">
                 <button
                     type="button"
-                    className="wf-btn wf-btn--primary"
+                    className={cx('wf-btn wf-btn--primary', 'primary')}
                     disabled={busy || blocked || reportErrors}
                     title={blocked || reportErrors ? labels.promoteBlocked : undefined}
                     onClick={onPromote}
                 >
                     {labels.promote}
                 </button>
-                <button type="button" className="wf-btn" disabled={busy} onClick={onDiscard}>{labels.discardDraft}</button>
+                <button type="button" className={cx('wf-btn', 'button')} disabled={busy} onClick={onDiscard}>{labels.discardDraft}</button>
             </div>
         </section>
     )
