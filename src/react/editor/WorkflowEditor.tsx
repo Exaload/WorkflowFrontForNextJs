@@ -49,121 +49,141 @@ export function WorkflowEditor({ workflowId, onOpenRun, onRestored, backHref, on
         setPanel('run')
     }
 
+    if (!workflow || !manifests) {
+        return <LoadState loading={!ready && !error} error={error} hasData={ready} onRetry={retry}>{null}</LoadState>
+    }
+
+    const toolbar = (
+        <div className={cx('wf-toolbar', 'plate')} role="toolbar" aria-label={workflow.name} data-wf-avoid="">
+            <BackLink href={backHref} onBack={onBack} />
+            <h1 className="wf-toolbar-title">{workflow.name}</h1>
+            {editor.dirty ? <span className="wf-dirty">{labels.unsaved}</span> : null}
+            <div className="wf-toolbar-actions">
+                <button type="button" className={cx('wf-btn', 'button')} disabled={busy !== null || !editor.dirty} onClick={() => void editor.save()}>
+                    {labels.saveDraft}
+                </button>
+                <button type="button" className={cx('wf-btn', 'button')} disabled={busy !== null} onClick={() => void editor.check()}>
+                    {labels.check}
+                </button>
+                <button type="button" className={cx('wf-btn', 'button')} disabled={busy !== null || graph.nodes.length === 0} onClick={() => void dryRun()}>
+                    {labels.dryRun}
+                </button>
+                <button type="button" className={cx('wf-btn', 'button')} onClick={() => setPanel('versions')}>{labels.versions}</button>
+                <button
+                    type="button"
+                    className={cx('wf-btn wf-btn--primary', 'primary')}
+                    disabled={busy !== null || editor.hasErrors || (!editor.dirty && !workflow.hasDraft)}
+                    title={editor.hasErrors ? labels.promoteBlocked : undefined}
+                    onClick={() => void editor.promote()}
+                >
+                    {labels.promote}
+                </button>
+            </div>
+        </div>
+    )
+    const messages = (
+        <>
+            <div className="wf-notice-slot" aria-live="polite">
+                {notice ? <Notice tone={notice.tone}>{notice.text}</Notice> : null}
+            </div>
+            {workflow.draft && workflow.draftByAgent ? (
+                <ReviewBar
+                    workflow={workflow}
+                    draft={workflow.draft}
+                    busy={busy !== null}
+                    blocked={editor.hasErrors}
+                    onPromote={() => void editor.promote()}
+                    onDiscard={() => void editor.discard()}
+                />
+            ) : null}
+            <Collapse open={showIssues && issues.length > 0}>
+                <div className="wf-issues-panel">
+                    <IssueList issues={issues} onPick={setSelected} />
+                </div>
+            </Collapse>
+        </>
+    )
+
     return (
-        <LoadState loading={!ready && !error} error={error} hasData={ready} onRetry={retry}>
-            {workflow && manifests ? (
-                <div className="wf-editor">
-                    <div className={cx('wf-toolbar', 'plate')} role="toolbar" aria-label={workflow.name}>
-                        <BackLink href={backHref} onBack={onBack} />
-                        <h1 className="wf-toolbar-title">{workflow.name}</h1>
-                        {editor.dirty ? <span className="wf-dirty">{labels.unsaved}</span> : null}
-                        <div className="wf-toolbar-actions">
-                            <button type="button" className={cx('wf-btn', 'button')} disabled={busy !== null || !editor.dirty} onClick={() => void editor.save()}>
-                                {labels.saveDraft}
-                            </button>
-                            <button type="button" className={cx('wf-btn', 'button')} disabled={busy !== null} onClick={() => void editor.check()}>
-                                {labels.check}
-                            </button>
-                            <button type="button" className={cx('wf-btn', 'button')} disabled={busy !== null || graph.nodes.length === 0} onClick={() => void dryRun()}>
-                                {labels.dryRun}
-                            </button>
-                            <button
-                                type="button"
-                                className={cx('wf-btn wf-btn--primary', 'primary')}
-                                disabled={busy !== null || editor.hasErrors || (!editor.dirty && !workflow.hasDraft)}
-                                title={editor.hasErrors ? labels.promoteBlocked : undefined}
-                                onClick={() => void editor.promote()}
-                            >
-                                {labels.promote}
-                            </button>
-                            <button type="button" className={cx('wf-btn', 'button')} onClick={() => setPanel('versions')}>{labels.versions}</button>
-                        </div>
-                    </div>
-                    <div className="wf-notice-slot" aria-live="polite">
-                        {notice ? <Notice tone={notice.tone}>{notice.text}</Notice> : null}
-                    </div>
-                    {workflow.draft && workflow.draftByAgent ? (
-                        <ReviewBar
-                            workflow={workflow}
-                            draft={workflow.draft}
-                            busy={busy !== null}
-                            blocked={editor.hasErrors}
-                            onPromote={() => void editor.promote()}
-                            onDiscard={() => void editor.discard()}
-                        />
-                    ) : null}
-                    <Collapse open={showIssues && issues.length > 0}>
-                        <div className="wf-issues-panel">
-                            <IssueList issues={issues} onPick={setSelected} />
-                        </div>
-                    </Collapse>
-                    {narrow ? (
-                        <StepList
+        <LoadState loading={false} error={error} hasData onRetry={retry}>
+            <div className={narrow ? 'wf-editor' : 'wf-editor wf-editor--float'}>
+                {narrow ? toolbar : null}
+                {narrow ? messages : null}
+                {narrow ? (
+                    <StepList
+                        graph={graph}
+                        manifests={manifests}
+                        issues={showIssues ? issues : null}
+                        allIssues={issues}
+                        onEdit={editor.edit}
+                        onAdd={(m) => editor.add(m)}
+                        onRemove={editor.remove}
+                        onNotice={(text) => editor.setNotice({ tone: 'bad', text })}
+                    />
+                ) : (
+                    <>
+                        <Canvas
                             graph={graph}
                             manifests={manifests}
+                            selectedId={selected}
                             issues={showIssues ? issues : null}
-                            allIssues={issues}
+                            onSelect={setSelected}
                             onEdit={editor.edit}
-                            onAdd={(m) => editor.add(m)}
-                            onRemove={editor.remove}
+                            onRemove={(id) => {
+                                editor.remove(id)
+                                setSelected(null)
+                            }}
                             onNotice={(text) => editor.setNotice({ tone: 'bad', text })}
                         />
-                    ) : (
-                        <div className="wf-editor-body">
-                            <aside className={cx('wf-side wf-side--palette', 'plate')}>
+                        {/* Figma-like: the canvas fills the editor, the bars and panels float over it */}
+                        <div className="wf-hud">
+                            {toolbar}
+                            <aside className={cx('wf-side wf-side--palette', 'plate')} data-wf-avoid="">
                                 <h2 className="wf-side-title">{labels.paletteTitle}</h2>
-                                <Palette manifests={manifests} onAdd={(m) => setSelected(editor.add(m))} />
+                                <div className="wf-side-scroll">
+                                    <Palette manifests={manifests} onAdd={(m) => setSelected(editor.add(m))} />
+                                </div>
                             </aside>
-                            <Canvas
-                                graph={graph}
-                                manifests={manifests}
-                                selectedId={selected}
-                                issues={showIssues ? issues : null}
-                                onSelect={setSelected}
-                                onEdit={editor.edit}
-                                onRemove={(id) => {
-                                    editor.remove(id)
-                                    setSelected(null)
-                                }}
-                                onNotice={(text) => editor.setNotice({ tone: 'bad', text })}
-                            />
-                            <aside className={cx('wf-side wf-side--form', 'plate')}>
-                                {selectedNode ? (
-                                    <NodeConfigForm
-                                        key={selectedNode.id}
-                                        node={selectedNode}
-                                        manifest={manifestFor(selectedNode, manifests)}
-                                        graph={graph}
-                                        issues={issues}
-                                        onPatch={(patch) => editor.edit((g) => updateNodeConfig(g, selectedNode.id, patch))}
-                                        onRename={(label) => editor.edit((g) => renameNode(g, selectedNode.id, label))}
-                                        onDelete={() => {
-                                            editor.remove(selectedNode.id)
-                                            setSelected(null)
-                                        }}
-                                    />
-                                ) : <p className="wf-muted">{labels.selectStepHint}</p>}
+                            <div className="wf-hud-center">{messages}</div>
+                            <aside className={cx('wf-side wf-side--form', 'plate')} data-wf-avoid="" data-empty={selectedNode ? undefined : 'true'}>
+                                <div className="wf-side-scroll">
+                                    {selectedNode ? (
+                                        <NodeConfigForm
+                                            key={selectedNode.id}
+                                            node={selectedNode}
+                                            manifest={manifestFor(selectedNode, manifests)}
+                                            graph={graph}
+                                            issues={issues}
+                                            onPatch={(patch) => editor.edit((g) => updateNodeConfig(g, selectedNode.id, patch))}
+                                            onRename={(label) => editor.edit((g) => renameNode(g, selectedNode.id, label))}
+                                            onDelete={() => {
+                                                editor.remove(selectedNode.id)
+                                                setSelected(null)
+                                            }}
+                                        />
+                                    ) : <p className="wf-muted">{labels.selectStepHint}</p>}
+                                </div>
                             </aside>
                         </div>
-                    )}
-                    {panel === 'versions' ? (
-                        <Sheet title={labels.versions} onClose={() => setPanel(null)}>
-                            <VersionHistory
-                                workflowId={workflowId}
-                                onRestored={(version) => {
-                                    void editor.reload()
-                                    onRestored?.(version)
-                                }}
-                            />
-                        </Sheet>
-                    ) : null}
-                    {panel === 'run' && runId ? (
-                        <Sheet title={labels.dryRun} onClose={() => setPanel(null)}>
-                            <RunViewer runId={runId} />
-                        </Sheet>
-                    ) : null}
-                </div>
-            ) : null}
+                    </>
+                )}
+                {panel === 'versions' ? (
+                    <Sheet title={labels.versions} onClose={() => setPanel(null)}>
+                        <VersionHistory
+                            workflowId={workflowId}
+                            onRestored={(version) => {
+                                void editor.reload()
+                                onRestored?.(version)
+                            }}
+                        />
+                    </Sheet>
+                ) : null}
+                {panel === 'run' && runId ? (
+                    <Sheet title={labels.dryRun} onClose={() => setPanel(null)}>
+                        <RunViewer runId={runId} />
+                    </Sheet>
+                ) : null}
+            </div>
         </LoadState>
     )
 }

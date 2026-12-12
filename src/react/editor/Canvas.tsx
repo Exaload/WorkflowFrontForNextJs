@@ -89,8 +89,25 @@ export function Canvas({ graph, manifests, selectedId, issues, onSelect, onEdit,
             maxY = Math.max(maxY, y + nodeHeight(manifestFor(n, manifests)))
         }
         const pad = 48
-        const k = clampZoom(Math.min(1, (r.width - pad * 2) / (maxX - minX), (r.height - pad * 2) / (maxY - minY)))
-        setView({ k, x: (r.width - (maxX - minX) * k) / 2 - minX * k, y: (r.height - (maxY - minY) * k) / 2 - minY * k })
+        // floating panels ([data-wf-avoid]) cover the canvas edges: fit the steps in the space left between them
+        const inset = { left: 0, right: 0, top: 0, bottom: 0 }
+        const panels = box.current?.closest('.wf-editor')?.querySelectorAll<HTMLElement>('[data-wf-avoid]') ?? []
+        for (const panel of panels) {
+            const p = panel.getBoundingClientRect()
+            if (p.width === 0 || p.height === 0) continue
+            // a wide bar or a short panel (an empty form) only takes a band at the top
+            if (p.width > r.width / 2 || p.height < r.height / 2) inset.top = Math.max(inset.top, p.bottom - r.top)
+            else if (p.left + p.width / 2 < r.left + r.width / 2) inset.left = Math.max(inset.left, p.right - r.left)
+            else inset.right = Math.max(inset.right, r.right - p.left)
+        }
+        const w = Math.max(r.width - inset.left - inset.right, 120)
+        const h = Math.max(r.height - inset.top - inset.bottom, 120)
+        const k = clampZoom(Math.min(1, (w - pad * 2) / (maxX - minX), (h - pad * 2) / (maxY - minY)))
+        setView({
+            k,
+            x: inset.left + (w - (maxX - minX) * k) / 2 - minX * k,
+            y: inset.top + (h - (maxY - minY) * k) / 2 - minY * k,
+        })
     }, [manifests])
 
     useEffect(() => { fit(graph) }, []) // eslint-disable-line react-hooks/exhaustive-deps
