@@ -1,5 +1,6 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import { useMemo, useState } from 'react'
 import { emptyGraph } from '../contract/graph.ts'
 import type { NodeManifest } from '../contract/manifest.ts'
@@ -13,13 +14,18 @@ import { Chip, LoadState, Notice, Switch } from './ui.tsx'
 import { useLoad } from './useLoad.ts'
 
 export interface WorkflowListProps {
-    /** Called with a workflow id when a row is opened or a workflow was just created. */
+    /** Called with a workflow id when a card is opened or a workflow was just created. */
     onOpen: (workflowId: string) => void
     /** Called with a run id when the last run is clicked; without it the run is plain text. */
     onOpenRun?: (runId: string) => void
+    /** The host's few words on what workflows do, left of the creating action. */
+    intro?: ReactNode
 }
 
 type Filter = 'all' | 'active' | 'review' | 'archived'
+
+/** Steps drawn on a card before the rest folds into a count. */
+const CHAIN_MAX = 8
 
 const isActive = (w: WorkflowSummary) => w.enabled && w.liveVersion != null
 const needsReview = (w: WorkflowSummary) => w.hasDraft && w.draftByAgent
@@ -29,7 +35,7 @@ function ordered(items: WorkflowSummary[]): WorkflowSummary[] {
     return [...items].sort((a, b) => Number(needsReview(b)) - Number(needsReview(a)) || b.updatedAt.localeCompare(a.updatedAt))
 }
 
-export function WorkflowList({ onOpen, onOpenRun }: WorkflowListProps) {
+export function WorkflowList({ onOpen, onOpenRun, intro }: WorkflowListProps) {
     const { api, labels, cx } = useWorkflows()
     const [filter, setFilter] = useState<Filter>('all')
     const [query, setQuery] = useState('')
@@ -86,62 +92,57 @@ export function WorkflowList({ onOpen, onOpenRun }: WorkflowListProps) {
 
     return (
         <section className="wf-list">
-            <div className={cx('wf-list-head', 'plate')}>
-                <input
-                    className={cx('wf-input wf-list-search', 'input')}
-                    type="search"
-                    autoComplete="off"
-                    aria-label={labels.searchWorkflows}
-                    placeholder={labels.searchWorkflows}
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                />
-                <div className="wf-seg" role="group" aria-label={labels.filterLabel}>
-                    {tabs.map(([id, text, count]) => (
-                        <button
-                            key={id}
-                            type="button"
-                            className="wf-seg-btn"
-                            aria-pressed={filter === id}
-                            onClick={() => setFilter(id)}
-                        >
-                            {text}
-                            {count ? <span className="wf-seg-count">{count}</span> : null}
-                        </button>
-                    ))}
+            <div className="wf-list-top">
+                <div className="wf-list-intro">{intro}</div>
+                <div className="wf-list-create">
+                    <button type="button" className={cx('wf-btn wf-btn--primary', 'primary')} disabled={busy} onClick={create}>
+                        {labels.newWorkflow}
+                    </button>
+                    {counts ? <span className="wf-list-count">{labels.workflowCount(counts.all)}</span> : null}
                 </div>
-                <button type="button" className={cx('wf-btn wf-btn--primary', 'primary')} disabled={busy} onClick={create}>
-                    {labels.newWorkflow}
-                </button>
             </div>
+            {empty ? null : (
+                <div className="wf-list-tools">
+                    <input
+                        className={cx('wf-input wf-list-search', 'input')}
+                        type="search"
+                        autoComplete="off"
+                        aria-label={labels.searchWorkflows}
+                        placeholder={labels.searchWorkflows}
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                    />
+                    <div className="wf-seg" role="group" aria-label={labels.filterLabel}>
+                        {tabs.map(([id, text, count]) => (
+                            <button
+                                key={id}
+                                type="button"
+                                className="wf-seg-btn"
+                                aria-pressed={filter === id}
+                                onClick={() => setFilter(id)}
+                            >
+                                {text}
+                                {count ? <span className="wf-seg-count">{count}</span> : null}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
             {problem ? <Notice tone="bad">{problem}</Notice> : null}
             <LoadState loading={list.loading} error={list.error} hasData={list.data !== null} onRetry={list.reload}>
                 {empty ? (
                     <div className={cx('wf-state', 'plate')}>
                         <p className="wf-state-title">{labels.listEmpty}</p>
                         <p>{labels.listEmptyHint}</p>
-                        <button type="button" className={cx('wf-btn wf-btn--primary', 'primary')} disabled={busy} onClick={create}>
-                            {labels.newWorkflow}
-                        </button>
                     </div>
+                ) : shown.length === 0 ? (
+                    <p className="wf-cards-none">{labels.noMatch}</p>
                 ) : (
-                    <div className={cx('wf-table', 'plate')}>
-                        <div className="wf-table-head" aria-hidden="true">
-                            <span>{labels.colName}</span>
-                            <span>{labels.colTrigger}</span>
-                            <span>{labels.lastRun}</span>
-                            <span>{labels.colActive}</span>
-                        </div>
-                        {shown.length === 0 ? (
-                            <p className="wf-table-none">{labels.noMatch}</p>
-                        ) : (
-                            <ul className="wf-rows" aria-busy={list.loading}>
-                                {shown.map((item) => (
-                                    <Row key={item.id} item={item} onOpen={onOpen} onOpenRun={onOpenRun} onToggle={toggle} />
-                                ))}
-                            </ul>
-                        )}
-                    </div>
+                    <ul className="wf-cards" aria-busy={list.loading}>
+                        {shown.map((item) => (
+                            <Card key={item.id} item={item} onOpen={onOpen} onOpenRun={onOpenRun} onToggle={toggle} />
+                        ))}
+                    </ul>
                 )}
             </LoadState>
         </section>
@@ -159,71 +160,80 @@ function statuses(item: WorkflowSummary, labels: ReturnType<typeof useWorkflows>
     return out
 }
 
-/** What starts the workflow, named and drawn like the step in the editor's palette. */
-function Triggers({ types, manifests }: { types: string[]; manifests: NodeManifest[] | null }) {
+/** The steps in flow order, drawn like the editor's palette; past CHAIN_MAX the rest is a count. */
+function StepChain({ types, manifests }: { types: string[]; manifests: NodeManifest[] | null }) {
     const { labels } = useWorkflows()
-    if (types.length === 0) return <span className="wf-muted">{labels.triggerNone}</span>
+    if (types.length === 0) return <p className="wf-card-none">{labels.triggerNone}</p>
+    const drawn = types.slice(0, CHAIN_MAX)
+    const rest = types.length - drawn.length
     return (
-        <span className="wf-row-triggers">
-            {types.map((type) => {
+        <ol className="wf-chain" aria-label={labels.stepsLabel}>
+            {drawn.map((type, i) => {
                 const manifest = manifests?.find((m) => m.type === type)
+                const label = manifest?.label ?? type
                 return (
-                    <span key={type} className="wf-row-trigger">
+                    // a type can repeat in one chain: the position keeps the key unique
+                    // biome-ignore lint/suspicious/noArrayIndexKey: steps have no id in a summary
+                    <li key={`${i}-${type}`} className="wf-chain-step" data-trigger={type.startsWith('trigger.') || undefined} title={label}>
                         <NodeIcon icon={manifest?.icon} />
-                        {manifest?.label ?? type}
-                    </span>
+                        <span className="wf-sr">{label}</span>
+                    </li>
                 )
             })}
-        </span>
+            {rest > 0 ? <li className="wf-chain-step wf-chain-more">+{rest}</li> : null}
+        </ol>
     )
 }
 
-interface RowProps {
+interface CardProps {
     item: WorkflowSummary
     onOpen: (id: string) => void
     onOpenRun?: (runId: string) => void
     onToggle: (item: WorkflowSummary, enabled: boolean) => void
 }
 
-function Row({ item, onOpen, onOpenRun, onToggle }: RowProps) {
-    const { labels, manifests } = useWorkflows()
+function Card({ item, onOpen, onOpenRun, onToggle }: CardProps) {
+    const { labels, manifests, cx } = useWorkflows()
     const run = item.lastRun
     const lastRun = run ? (
-        <span className="wf-row-run">
+        <span className="wf-card-run">
             <Chip tone={RUN_TONE[run.status]}>{labels.runStatus[run.status]}</Chip>
             <span>{formatRelative(run.startedAt, labels.locale)}</span>
         </span>
-    ) : <span className="wf-row-run wf-muted">{labels.neverRun}</span>
+    ) : <span className="wf-card-run">{labels.neverRun}</span>
     const chips = statuses(item, labels)
 
     return (
-        <li className="wf-row" data-review={needsReview(item) || undefined}>
-            <button type="button" className="wf-row-main" onClick={() => onOpen(item.id)}>
-                <span className="wf-row-name">
-                    {item.name}
-                    {chips.map(([tone, text]) => <Chip key={text} tone={tone}>{text}</Chip>)}
-                </span>
-                {item.description ? <span className="wf-row-desc">{item.description}</span> : null}
-            </button>
-            <span className="wf-row-cell" data-label={labels.colTrigger}>
-                <Triggers types={item.triggerTypes} manifests={manifests} />
-            </span>
-            <span className="wf-row-cell" data-label={labels.lastRun}>
+        <li className={cx('wf-card', 'plate')} data-review={needsReview(item) || undefined}>
+            <div className="wf-card-body">
+                <div className="wf-card-head">
+                    <h3 className="wf-card-name">{item.name}</h3>
+                    <Switch
+                        checked={item.enabled}
+                        label={labels.enableToggle(item.name)}
+                        disabled={item.archived || item.liveVersion == null}
+                        title={item.liveVersion == null ? labels.enableNeedsLive : undefined}
+                        onChange={(next) => onToggle(item, next)}
+                    />
+                </div>
+                {item.description ? <p className="wf-card-desc">{item.description}</p> : null}
+                {chips.length > 0 ? (
+                    <div className="wf-card-chips">
+                        {chips.map(([tone, text]) => <Chip key={text} tone={tone}>{text}</Chip>)}
+                    </div>
+                ) : null}
+                <StepChain types={item.stepTypes ?? item.triggerTypes} manifests={manifests} />
+            </div>
+            <div className="wf-card-foot">
+                <button type="button" className={cx('wf-btn', 'button')} onClick={() => onOpen(item.id)}>
+                    {labels.editWorkflow}
+                </button>
                 {run && onOpenRun ? (
                     <button type="button" className="wf-link" title={labels.lastRun} onClick={() => onOpenRun(run.id)}>
                         {lastRun}
                     </button>
                 ) : lastRun}
-            </span>
-            <span className="wf-row-cell wf-row-switch" data-label={labels.colActive}>
-                <Switch
-                    checked={item.enabled}
-                    label={labels.enableToggle(item.name)}
-                    disabled={item.archived || item.liveVersion == null}
-                    title={item.liveVersion == null ? labels.enableNeedsLive : undefined}
-                    onChange={(next) => onToggle(item, next)}
-                />
-            </span>
+            </div>
         </li>
     )
 }

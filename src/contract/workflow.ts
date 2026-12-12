@@ -71,6 +71,8 @@ export interface WorkflowSummary {
     /** True when the waiting draft was written by the agent and needs the owner's look. */
     draftByAgent: boolean
     triggerTypes: string[]
+    /** Node types in flow order, triggers first; hosts that omit it get the triggers alone. */
+    stepTypes?: string[]
     lastRun?: RunSummary | null
     updatedAt: string
 }

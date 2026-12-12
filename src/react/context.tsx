@@ -21,7 +21,7 @@ interface WorkflowsContextValue {
     models: ModelOption[]
     /** Host page where the person connects accounts, used when a slot gives no link of its own. */
     manageAccountsHref?: string
-    /** `cx('wf-row', 'plate')` gives `'wf-row'` plus the host's plate classes, if any. */
+    /** `cx('wf-card', 'plate')` gives `'wf-card'` plus the host's plate classes, if any. */
     cx: (base: string, slot: ClassSlot) => string
 }
 

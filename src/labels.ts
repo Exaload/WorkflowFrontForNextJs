@@ -54,9 +54,11 @@ export interface WorkflowLabels {
     filterReview: string
     filterArchived: string
     noMatch: string
-    colName: string
-    colTrigger: string
-    colActive: string
+    /** The button at the foot of a workflow card that opens the editor. */
+    editWorkflow: string
+    workflowCount: (n: number) => string
+    /** Accessible name of the step icons drawn on a card. */
+    stepsLabel: string
     triggerNone: string
 
     // Editor toolbar and review
@@ -211,9 +213,9 @@ export const frLabels: WorkflowLabels = {
     filterReview: 'À relire',
     filterArchived: 'Archivés',
     noMatch: 'Aucun workflow ne correspond.',
-    colName: 'Workflow',
-    colTrigger: 'Déclencheur',
-    colActive: 'Actif',
+    editWorkflow: 'Modifier',
+    workflowCount: (n) => (n > 1 ? `${n} workflows` : `${n} workflow`),
+    stepsLabel: 'Étapes',
     triggerNone: 'Aucun déclencheur',
 
     saveDraft: 'Enregistrer le brouillon',
@@ -405,9 +407,9 @@ export const enLabels: WorkflowLabels = {
     filterReview: 'To review',
     filterArchived: 'Archived',
     noMatch: 'No workflow matches.',
-    colName: 'Workflow',
-    colTrigger: 'Trigger',
-    colActive: 'Active',
+    editWorkflow: 'Edit',
+    workflowCount: (n) => (n === 1 ? '1 workflow' : `${n} workflows`),
+    stepsLabel: 'Steps',
     triggerNone: 'No trigger',
 
     saveDraft: 'Save draft',
