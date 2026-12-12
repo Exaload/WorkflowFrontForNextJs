@@ -160,7 +160,10 @@ export function Canvas({ graph, manifests, selectedId, issues, onSelect, onEdit,
         }
         drag.current = { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: viewRef.current.x, vy: viewRef.current.y }
         onSelect(null)
-        box.current?.focus()
+        // a pointer focus is not a keyboard focus: without this Chrome rings the whole canvas
+        // `focusVisible` is newer than the DOM typings
+        const options: FocusOptions & { focusVisible?: boolean } = { preventScroll: true, focusVisible: false }
+        box.current?.focus(options)
         box.current?.setPointerCapture(e.pointerId)
     }
 
