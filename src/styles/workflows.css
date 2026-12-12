@@ -537,47 +537,165 @@ textarea.wf-input {
     gap: var(--wfi-gap);
 }
 
+/* search, filter, then the one creating action at the end of the row */
 .wf-list-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: var(--wfi-gap);
     padding: 0.5rem 0.75rem;
     border: 1px solid var(--wfi-plate-edge);
     background: var(--wfi-plate);
 }
 
-.wf-rows {
-    display: grid;
-    gap: 0.5rem;
+.wf-list-search {
+    flex: 1 1 14rem;
+    max-width: 24rem;
 }
 
-.wf-row {
+.wf-list-head > .wf-btn {
+    margin-left: auto;
+}
+
+/* the filter: one strip of plain buttons, the pressed one carries the accent underline */
+.wf-seg {
     display: flex;
     flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.wf-seg-btn {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem var(--wfi-gap);
-    padding: 0.5rem 0.25rem;
+    gap: 0.4rem;
+    min-height: 36px;
+    padding: 0 0.7rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--wfi-text-2);
+    font: inherit;
+    font-size: var(--wfi-sm);
+    cursor: pointer;
+}
+
+.wf-seg-btn:hover {
+    color: var(--wfi-text);
+    background: var(--wfi-hover);
+}
+
+.wf-seg-btn[aria-pressed="true"] {
+    color: var(--wfi-text);
+    border-bottom-color: var(--wfi-accent);
+}
+
+.wf-seg-btn:focus-visible {
+    outline: 2px solid var(--wfi-accent);
+    outline-offset: 2px;
+}
+
+.wf-seg-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--wfi-text-3);
+}
+
+/* one plate holding every workflow: columns on a wide screen, stacked cells on a phone */
+.wf-table {
+    --wf-cols: minmax(0, 1fr);
     border: 1px solid var(--wfi-plate-edge);
     background: var(--wfi-plate);
 }
 
+.wf-table-head {
+    display: none;
+}
+
+.wf-table-none {
+    padding: 1.5rem 1rem;
+    color: var(--wfi-text-2);
+}
+
+.wf-rows {
+    display: grid;
+    padding: 0.25rem;
+}
+
+.wf-row {
+    display: grid;
+    grid-template-columns: var(--wf-cols);
+    align-items: center;
+    gap: 0.5rem var(--wfi-gap);
+    position: relative;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid transparent;
+}
+
+.wf-row + .wf-row {
+    border-top-color: var(--wfi-plate-edge);
+}
+
+/* a draft written by the agent waits for a look: a thin accent bar on the left edge */
+.wf-row[data-review]::before {
+    content: '';
+    position: absolute;
+    inset: 0.5rem auto 0.5rem -1px;
+    width: 2px;
+    background: var(--wfi-accent);
+}
+
+/* the whole row opens the workflow: the name button stretches its hit area over the row,
+   the run link and the switch sit above it */
 .wf-row-main {
     display: grid;
-    flex: 1 1 16rem;
     gap: 0.25rem;
     min-width: 0;
-    min-height: 44px;
-    padding: 0.25rem 0.5rem;
+    padding: 0;
     border: 0;
     background: none;
+    color: inherit;
     text-align: left;
     cursor: pointer;
 }
 
+.wf-row-main::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.wf-row-main:focus-visible {
+    outline: none;
+}
+
+.wf-row:has(.wf-row-main:focus-visible) {
+    outline: 2px solid var(--wfi-accent);
+    outline-offset: -2px;
+}
+
+.wf-row-cell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    color: var(--wfi-text-2);
+    font-size: var(--wfi-sm);
+}
+
+/* on a phone each cell names its column */
+.wf-row-cell[data-label]::before {
+    content: attr(data-label);
+    min-width: 7rem;
+    color: var(--wfi-text-3);
+    font-size: var(--wfi-xs);
+}
+
 .wf-row-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
     font-family: var(--wfi-display);
     font-size: var(--wfi-md);
     font-weight: 600;
@@ -585,25 +703,77 @@ textarea.wf-input {
 }
 
 .wf-row-desc {
+    overflow: hidden;
     color: var(--wfi-text-2);
+    font-size: var(--wfi-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.wf-row-chips,
-.wf-row-run,
-.wf-row-side {
+.wf-row-triggers,
+.wf-row-run {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
 }
 
-.wf-row-side {
-    padding: 0 0.5rem;
+.wf-row-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--wfi-text);
 }
 
+.wf-row-trigger > :first-child {
+    color: var(--wfi-accent);
+}
+
+@media (min-width: 60rem) {
+    .wf-table {
+        --wf-cols: minmax(0, 1fr) minmax(9rem, 14rem) minmax(9rem, 13rem) 4rem;
+    }
+
+    .wf-table-head {
+        display: grid;
+        grid-template-columns: var(--wf-cols);
+        gap: var(--wfi-gap);
+        padding: 0.6rem 1rem 0.4rem;
+        border-bottom: 1px solid var(--wfi-plate-edge);
+        color: var(--wfi-text-3);
+        font-size: var(--wfi-xs);
+    }
+
+    .wf-table-head > :last-child,
+    .wf-row-switch {
+        justify-content: end;
+        text-align: right;
+    }
+
+    .wf-row-cell[data-label]::before {
+        content: none;
+    }
+}
+
+/* the hover of the shell's side menu items: the row steps right, its edge and face rise */
 @media (hover: hover) {
-    .wf-row-main:hover {
-        background: var(--wfi-raised);
+    .wf-row:hover {
+        border-color: var(--wfi-border, var(--wfi-plate-edge));
+        background: var(--wfi-hover);
+        transform: translateX(3px);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .wf-row {
+        transition:
+            transform var(--exa-dur-base, 180ms) var(--exa-ease-mech, ease-out),
+            background-color var(--exa-dur-base, 180ms) var(--exa-ease-mech, ease-out),
+            border-color var(--exa-dur-base, 180ms) var(--exa-ease-mech, ease-out);
+    }
+
+    .wf-seg-btn {
+        transition: color 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out;
     }
 }
 

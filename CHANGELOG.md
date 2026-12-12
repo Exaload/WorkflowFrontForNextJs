@@ -1,7 +1,6 @@
 # CHANGELOG
-> feat(editor): rename from title, palette fixes
+> feat(list): search, filters, trigger column
 
-- editor title is a button that turns into a field: enter or blur saves through `updateWorkflow`, escape cancels
-- breadcrumb "/" moved onto the title so the back link hover no longer underlines it
-- step search sits on a solid band while the list scrolls under it
-- step rows hover with a plain tint (`--wf-hover`, default `--exa-tint-2`), no border
+- `WorkflowList` rebuilt as one table plate: search, all/active/to review/archived filter with counts, trigger and last run columns, stacked cells on phones
+- agent drafts to review sort first with an accent edge; whole row opens the workflow
+- new labels for search, filters, columns and empty match

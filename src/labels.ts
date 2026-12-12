@@ -47,6 +47,17 @@ export interface WorkflowLabels {
     enableNeedsLive: string
     lastRun: string
     neverRun: string
+    searchWorkflows: string
+    filterLabel: string
+    filterAll: string
+    filterActive: string
+    filterReview: string
+    filterArchived: string
+    noMatch: string
+    colName: string
+    colTrigger: string
+    colActive: string
+    triggerNone: string
 
     // Editor toolbar and review
     saveDraft: string
@@ -193,6 +204,17 @@ export const frLabels: WorkflowLabels = {
     enableNeedsLive: 'Mets d’abord un brouillon en service pour l’activer.',
     lastRun: 'Dernière exécution',
     neverRun: 'Jamais exécuté',
+    searchWorkflows: 'Chercher un workflow',
+    filterLabel: 'Filtrer les workflows',
+    filterAll: 'Tous',
+    filterActive: 'Actifs',
+    filterReview: 'À relire',
+    filterArchived: 'Archivés',
+    noMatch: 'Aucun workflow ne correspond.',
+    colName: 'Workflow',
+    colTrigger: 'Déclencheur',
+    colActive: 'Actif',
+    triggerNone: 'Aucun déclencheur',
 
     saveDraft: 'Enregistrer le brouillon',
     saved: 'Brouillon enregistré.',
@@ -376,6 +398,17 @@ export const enLabels: WorkflowLabels = {
     enableNeedsLive: 'Put a draft live before enabling it.',
     lastRun: 'Last run',
     neverRun: 'Never ran',
+    searchWorkflows: 'Search workflows',
+    filterLabel: 'Filter workflows',
+    filterAll: 'All',
+    filterActive: 'Active',
+    filterReview: 'To review',
+    filterArchived: 'Archived',
+    noMatch: 'No workflow matches.',
+    colName: 'Workflow',
+    colTrigger: 'Trigger',
+    colActive: 'Active',
+    triggerNone: 'No trigger',
 
     saveDraft: 'Save draft',
     saved: 'Draft saved.',
