@@ -99,6 +99,9 @@ export interface WorkflowLabels {
     refRunStarted: string
     selectStepHint: string
     requiredField: string
+    /** Help under a field whose input port is wired (short field, then long text). */
+    wireFills: string
+    wireAppends: string
     choose: string
     capabilityNames: Record<Capability, string>
     /** Plain name of an ability such as `gmail.send`; unknown ones come back as written. */
@@ -253,6 +256,8 @@ export const frLabels: WorkflowLabels = {
     refRunStarted: 'Début de l’exécution',
     selectStepHint: 'Sélectionne une étape pour la régler.',
     requiredField: 'requis',
+    wireFills: 'Laisse vide : l\'étape reliée remplit ce champ.',
+    wireAppends: 'Ce que donne l\'étape reliée s\'ajoute à la suite.',
     choose: 'Choisir…',
     capabilityNames: {
         reads_private: 'Lit tes données privées',
@@ -433,6 +438,8 @@ export const enLabels: WorkflowLabels = {
     refRunStarted: 'Run start time',
     selectStepHint: 'Select a step to edit it.',
     requiredField: 'required',
+    wireFills: 'Leave empty: the linked step fills this field.',
+    wireAppends: 'What the linked step gives is added after this text.',
     choose: 'Choose…',
     capabilityNames: {
         reads_private: 'Reads your private data',

@@ -358,7 +358,9 @@ export function localIssues(
             if (port.required && !wired) add('missing_input', { node: node.id, port: port.id })
         }
         for (const field of manifest.config) {
-            if (field.required && isEmpty(node.config[field.key])) {
+            const fed = field.input !== undefined
+                && graph.edges.some((e) => e.to.node === node.id && e.to.port === field.input)
+            if (field.required && !fed && isEmpty(node.config[field.key])) {
                 add('missing_config', { node: node.id, field: field.key })
             }
             const stored = node.config[field.key]

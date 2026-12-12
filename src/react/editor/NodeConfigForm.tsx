@@ -144,15 +144,16 @@ function FieldControl(props: FieldProps & { id: string }) {
     }
 }
 
-function Field({ field, value, onChange, refs }: FieldProps) {
+function Field({ field, value, onChange, refs, fed }: FieldProps & { fed: boolean }) {
     const { labels } = useWorkflows()
     const id = useId()
     return (
         <div className={field.kind === 'boolean' ? 'wf-field wf-field--inline' : 'wf-field'}>
             <label className="wf-field-label" htmlFor={id}>
                 {field.label}
-                {field.required ? <span className="wf-required">{labels.requiredField}</span> : null}
+                {field.required && !fed ? <span className="wf-required">{labels.requiredField}</span> : null}
             </label>
+            {fed ? <p className="wf-help">{field.kind === 'textarea' ? labels.wireAppends : labels.wireFills}</p> : null}
             <FieldControl id={id} field={field} value={value} onChange={onChange} refs={refs} />
             {TEXT_KINDS.has(field.kind) ? null : field.help ? <p className="wf-help">{field.help}</p> : null}
         </div>
@@ -192,6 +193,8 @@ export function NodeConfigForm({ node, manifest, graph, issues, onPatch, onRenam
                     field={field}
                     value={node.config[field.key]}
                     refs={refs}
+                    fed={field.input !== undefined
+                        && graph.edges.some((e) => e.to.node === node.id && e.to.port === field.input)}
                     onChange={(value) => onPatch({ [field.key]: value })}
                 />
             ))}

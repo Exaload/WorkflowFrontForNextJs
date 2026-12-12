@@ -1,4 +1,6 @@
 # CHANGELOG
-> fix(editor): no focus ring on canvas click
+> feat(editor): fields filled by a wired input
 
-- canvas focused with `focusVisible: false` on pointer down, no focus ring around the whole canvas after a click
+- `ConfigField.input` names the input port that fills the field
+- local validation no longer reports an empty required field whose input is wired
+- config form hides "requis" on a wired field and says the linked step fills it or adds to it

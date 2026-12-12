@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { WorkflowGraph } from '../src/contract/graph.ts'
+import type { NodeManifest } from '../src/contract/manifest.ts'
 import {
     addNode, ancestors, autoLayout, connect, defaultConfig, disconnect, findCycle, localIssues,
     moveNode, referenceWires, removeNode, renameNode, topologicalOrder, updateNodeConfig,
@@ -253,6 +254,19 @@ describe('localIssues', () => {
         const filled = updateNodeConfig(g, 'b', { template: 'x' })
         assert.deepEqual(codes(filled), ['missing_input:b'])
         assert.deepEqual(codes(updateNodeConfig(g, 'b', { template: '   ' })), ['missing_input:b', 'missing_config:b'])
+    })
+
+    test('a wired input stands for the empty field it fills', () => {
+        const fedText: NodeManifest = {
+            ...text,
+            config: text.config.map((f) => (f.key === 'template' ? { ...f, input: 'in' } : f)),
+        }
+        const g: WorkflowGraph = {
+            ...graphOf(['a', trigger], ['b', fedText]),
+            edges: [{ id: 'e1', from: { node: 'a', port: 'payload' }, to: { node: 'b', port: 'in' } }],
+        }
+        assert.deepEqual(localIssues(g, [trigger, fedText]).map((i) => i.code), [])
+        assert.deepEqual(localIssues({ ...g, edges: [] }, [trigger, fedText]).map((i) => i.code), ['missing_input', 'missing_config'])
     })
 
     test('cycle', () => {

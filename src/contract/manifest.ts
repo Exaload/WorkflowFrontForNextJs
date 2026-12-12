@@ -66,6 +66,8 @@ export interface ConfigField {
     credentialKind?: string
     /** `credential` fields: abilities the step needs from that slot (`gmail.send`). */
     needs?: string[]
+    /** Id of the input port whose wired value fills this field when it is left empty. */
+    input?: string
 }
 
 export interface NodeManifest {
