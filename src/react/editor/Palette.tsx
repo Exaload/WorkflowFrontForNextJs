@@ -24,15 +24,17 @@ export function Palette({ manifests, onAdd }: { manifests: NodeManifest[]; onAdd
 
     return (
         <div className="wf-palette">
-            <input
-                className={cx('wf-input', 'input')}
-                type="search"
-                autoComplete="off"
-                aria-label={labels.paletteSearch}
-                placeholder={labels.paletteSearch}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-            />
+            <div className="wf-palette-search">
+                <input
+                    className={cx('wf-input', 'input')}
+                    type="search"
+                    autoComplete="off"
+                    aria-label={labels.paletteSearch}
+                    placeholder={labels.paletteSearch}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                />
+            </div>
             {groups.length === 0 ? <p className="wf-muted">{labels.paletteEmpty}</p> : null}
             {groups.map(([category, items]) => (
                 <section key={category} className="wf-palette-group">

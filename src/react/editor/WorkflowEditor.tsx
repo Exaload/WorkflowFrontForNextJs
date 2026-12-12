@@ -14,6 +14,7 @@ import { NodeConfigForm } from './NodeConfigForm.tsx'
 import { Palette } from './Palette.tsx'
 import { ReviewBar } from './ReviewBar.tsx'
 import { StepList } from './StepList.tsx'
+import { TitleEdit } from './TitleEdit.tsx'
 import { useWorkflowEditor } from './useWorkflowEditor.ts'
 
 export interface WorkflowEditorProps {
@@ -56,7 +57,7 @@ export function WorkflowEditor({ workflowId, onOpenRun, onRestored, backHref, on
     const toolbar = (
         <div className={cx('wf-toolbar', 'plate')} role="toolbar" aria-label={workflow.name} data-wf-avoid="">
             <BackLink href={backHref} onBack={onBack} />
-            <h1 className="wf-toolbar-title">{workflow.name}</h1>
+            <TitleEdit name={workflow.name} onRename={(name) => void editor.rename(name)} />
             {editor.dirty ? <span className="wf-dirty">{labels.unsaved}</span> : null}
             <div className="wf-toolbar-actions">
                 <button type="button" className={cx('wf-btn', 'button')} disabled={busy !== null || !editor.dirty} onClick={() => void editor.save()}>

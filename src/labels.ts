@@ -27,6 +27,8 @@ export interface WorkflowLabels {
     close: string
     /** Back link above the editor and run titles. */
     back: string
+    /** Tooltip and accessible name of the clickable workflow title. */
+    renameWorkflow: string
     errorGeneric: string
     agent: string
 
@@ -173,6 +175,7 @@ export const frLabels: WorkflowLabels = {
     retry: 'Réessayer',
     close: 'Fermer',
     back: 'Workflows',
+    renameWorkflow: 'Renommer le workflow',
     errorGeneric: 'Une erreur est survenue.',
     agent: 'Loïc',
 
@@ -355,6 +358,7 @@ export const enLabels: WorkflowLabels = {
     retry: 'Try again',
     close: 'Close',
     back: 'Workflows',
+    renameWorkflow: 'Rename the workflow',
     errorGeneric: 'Something went wrong.',
     agent: 'Loïc',
 

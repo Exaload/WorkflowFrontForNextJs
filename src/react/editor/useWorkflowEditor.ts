@@ -169,9 +169,23 @@ export function useWorkflowEditor(workflowId: string) {
         }
     }, [api, workflowId, load, labels.discarded, fail])
 
+    /** Renames the workflow itself; the name lives outside the graph, so no draft is written. */
+    const rename = useCallback(async (name: string) => {
+        const next = name.trim()
+        if (!next || next === workflow?.name) return
+        const previous = workflow?.name
+        setWorkflow((w) => (w ? { ...w, name: next } : w))
+        try {
+            await api.updateWorkflow(workflowId, { name: next })
+        } catch (err) {
+            setWorkflow((w) => (w && previous !== undefined ? { ...w, name: previous } : w))
+            fail(err)
+        }
+    }, [api, workflowId, workflow?.name, fail])
+
     return {
         workflow, graph, dirty, loadError, issues, hasErrors, showIssues, notice, busy, manifests,
-        edit, add, remove, save, check, dryRun, promote, discard, reload: load, setNotice,
+        edit, add, remove, save, check, dryRun, promote, discard, rename, reload: load, setNotice,
     }
 }
 

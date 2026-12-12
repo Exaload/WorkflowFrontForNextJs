@@ -1,6 +1,7 @@
 # CHANGELOG
-> feat(editor): fields filled by a wired input
+> feat(editor): rename from title, palette fixes
 
-- `ConfigField.input` names the input port that fills the field
-- local validation no longer reports an empty required field whose input is wired
-- config form hides "requis" on a wired field and says the linked step fills it or adds to it
+- editor title is a button that turns into a field: enter or blur saves through `updateWorkflow`, escape cancels
+- breadcrumb "/" moved onto the title so the back link hover no longer underlines it
+- step search sits on a solid band while the list scrolls under it
+- step rows hover with a plain tint (`--wf-hover`, default `--exa-tint-2`), no border
