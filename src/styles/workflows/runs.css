@@ -1,0 +1,275 @@
+/* Runs, JSON tree and versions (part of workflows.css). */
+
+/* Runs */
+
+.wf-run {
+    display: grid;
+    gap: var(--wfi-gap);
+}
+
+.wf-run-head {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-plate);
+}
+
+.wf-run-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.wf-run-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    color: var(--wfi-text-2);
+}
+
+.wf-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--wfi-accent);
+    font-size: var(--wfi-xs);
+}
+
+.wf-live::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+}
+
+.wf-run > .wf-muted {
+    padding: 0.75rem;
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-plate);
+}
+
+.wf-timeline {
+    display: grid;
+    gap: var(--wfi-gap);
+}
+
+.wf-group {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-plate);
+}
+
+.wf-group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.wf-group-title {
+    font-family: var(--wfi-display);
+    font-size: var(--wfi-md);
+    font-weight: 600;
+}
+
+.wf-events {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.wf-event {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.125rem 0.75rem;
+    align-items: baseline;
+}
+
+.wf-event > :nth-child(n + 3) {
+    grid-column: 2;
+}
+
+.wf-event-time {
+    color: var(--wfi-text-3);
+    font-size: var(--wfi-xs);
+    font-variant-numeric: tabular-nums;
+}
+
+.wf-event-type {
+    color: var(--wfi-text-2);
+}
+
+.wf-event-text {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.wf-event-text--bad {
+    color: var(--wfi-error);
+}
+
+.wf-runs {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.wf-run-row {
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-plate);
+}
+
+/* A run opened inside its row sits on the row's plate: no second plate. */
+.wf-run-row .wf-run-head,
+.wf-run-row .wf-group {
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.wf-run-row .wf-group {
+    padding-left: 0.75rem;
+    border-left: 1px solid var(--wfi-border);
+}
+
+.wf-run-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+.wf-run-when {
+    font-variant-numeric: tabular-nums;
+}
+
+.wf-run-name {
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.wf-run-title {
+    font-family: var(--wfi-display);
+    font-size: var(--wfi-lg);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.wf-back {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    min-height: 40px;
+    text-decoration: none;
+}
+
+.wf-run-row .wf-run {
+    padding: 0.5rem 0.5rem 1rem;
+}
+
+@media (hover: hover) {
+    .wf-run-line:hover {
+        background: var(--wfi-raised);
+    }
+}
+
+/* JSON tree */
+
+.wf-json {
+    min-width: 0;
+    padding: 0.5rem 0;
+    font-size: var(--wfi-sm);
+}
+
+.wf-json-row,
+.wf-json-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-height: 24px;
+}
+
+.wf-json-toggle {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+.wf-json-key {
+    color: var(--wfi-text-2);
+}
+
+.wf-json-key::after {
+    content: ':';
+}
+
+.wf-json-meta {
+    color: var(--wfi-text-3);
+    font-size: var(--wfi-xs);
+}
+
+.wf-json-children {
+    margin-left: 3px;
+    padding-left: 0.75rem;
+    border-left: 1px solid var(--wfi-border);
+}
+
+.wf-json-string {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.wf-json-number { color: var(--wfi-accent); }
+.wf-json-boolean { color: var(--wfi-warn); }
+.wf-json-null { color: var(--wfi-text-3); }
+
+/* Versions */
+
+.wf-versions {
+    display: grid;
+    gap: var(--wfi-gap);
+}
+
+.wf-version {
+    display: grid;
+    justify-items: start;
+    gap: 0.375rem;
+    padding: 0.75rem;
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-plate);
+}
+
+.wf-version-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.wf-version-name {
+    font-family: var(--wfi-display);
+    font-size: var(--wfi-md);
+    font-weight: 600;
+}
+
+.wf-version-meta {
+    display: flex;
+    gap: 0.75rem;
+    color: var(--wfi-text-2);
+}
+
+.wf-version-note {
+    overflow-wrap: anywhere;
+}

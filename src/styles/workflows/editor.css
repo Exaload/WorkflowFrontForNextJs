@@ -1,0 +1,404 @@
+/* Editor shell, review bar, side panels, floating editor layout and palette (part of workflows.css). */
+
+/* Editor shell */
+
+.wf-editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wfi-gap);
+    height: 100%;
+    min-height: 36rem;
+    background: var(--wfi-stage);
+}
+
+.wf-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem var(--wfi-gap);
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--wfi-border);
+    background: var(--wfi-surface);
+}
+
+.wf-toolbar-title {
+    flex: 1 1 100%;
+    font-family: var(--wfi-display);
+    font-size: var(--wfi-lg);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.wf-title-btn {
+    min-width: 0;
+    max-width: 100%;
+    padding: 0.25rem 0.375rem;
+    margin-inline: -0.375rem;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: text;
+    transition: border-color 150ms ease;
+}
+
+.wf-title-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 32rem;
+    font: inherit;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .wf-title-btn:hover {
+        border-color: var(--wfi-border);
+    }
+}
+
+.wf-dirty {
+    flex: 1 1 100%;
+    color: var(--wfi-warn);
+    font-size: var(--wfi-xs);
+}
+
+.wf-toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 1 1 100%;
+    gap: 0.5rem;
+}
+
+.wf-toolbar-actions .wf-btn {
+    flex: 1 1 calc(50% - 0.5rem);
+}
+
+.wf-review {
+    display: grid;
+    gap: var(--wfi-gap);
+    padding: 0.75rem;
+    border: 1px solid var(--wfi-accent);
+    background: var(--wfi-surface);
+}
+
+.wf-review-main {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+}
+
+.wf-review-title {
+    font-family: var(--wfi-display);
+    font-size: var(--wfi-md);
+    font-weight: 600;
+}
+
+.wf-review-meta {
+    color: var(--wfi-text-3);
+    font-size: var(--wfi-xs);
+}
+
+.wf-review-note {
+    overflow-wrap: anywhere;
+}
+
+.wf-review-diff {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.wf-review-sub {
+    color: var(--wfi-text-2);
+    font-size: var(--wfi-sm);
+    font-weight: 600;
+}
+
+.wf-review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.wf-review-actions .wf-btn {
+    flex: 1 1 10rem;
+}
+
+.wf-issues-panel {
+    padding: 0.75rem;
+    border: 1px solid var(--wfi-border);
+    background: var(--wfi-surface);
+}
+
+.wf-issues {
+    display: grid;
+    gap: 0.375rem;
+}
+
+.wf-issues-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.wf-form-issues {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.wf-issue {
+    padding-left: 0.5rem;
+    border-left: 2px solid var(--wfi-warn);
+}
+
+.wf-issue--error {
+    border-left-color: var(--wfi-error);
+}
+
+.wf-side {
+    display: grid;
+    align-content: start;
+    gap: var(--wfi-gap);
+    min-height: 0;
+    padding: 0.75rem;
+    background: var(--wfi-surface);
+}
+
+.wf-side-title {
+    font-family: var(--wfi-display);
+    font-size: var(--wfi-md);
+    font-weight: 600;
+}
+
+/* A panel scrolls inside, never itself: a host frame painted on the panel's own ::before and
+   ::after (a cut plate) then stays put instead of sliding away with the content. */
+.wf-side-scroll {
+    display: grid;
+    align-content: start;
+    gap: var(--wfi-gap);
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+}
+
+.wf-side-scroll:is(:hover, :focus-within) {
+    scrollbar-color: var(--wfi-border) transparent;
+}
+
+/* Floating editor (wide screens): the canvas fills the whole editor and the toolbar, the step
+   list, the messages and the step form float over it, like a design tool. */
+.wf-editor--float {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 0;
+    isolation: isolate;
+}
+
+.wf-editor--float > .wf-canvas {
+    grid-area: 1 / 1;
+    min-height: 0;
+}
+
+.wf-hud {
+    display: grid;
+    grid-area: 1 / 1;
+    grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr) minmax(18rem, 23rem);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--wfi-gap);
+    z-index: 1;
+    min-height: 0;
+    padding: var(--wfi-gap);
+    /* the empty space between panels belongs to the canvas below */
+    pointer-events: none;
+}
+
+.wf-hud > *,
+.wf-hud-center > * {
+    pointer-events: auto;
+}
+
+.wf-hud .wf-toolbar {
+    grid-column: 1 / -1;
+    flex-wrap: nowrap;
+    min-height: 3rem;
+    padding: 0.375rem 0.5rem 0.375rem 0.875rem;
+}
+
+.wf-hud .wf-back {
+    flex: none;
+    min-height: 2rem;
+    color: var(--wfi-text-3);
+}
+
+/* the separator sits on the title, out of reach of the link's hover underline */
+.wf-hud .wf-back + .wf-toolbar-title::before {
+    content: '/';
+    flex: none;
+    margin-inline: 0.625rem;
+    color: var(--wfi-text-3);
+}
+
+.wf-hud .wf-toolbar-title {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+    font-size: var(--wfi-md);
+}
+
+.wf-hud .wf-title-btn {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wf-hud .wf-toolbar-actions {
+    flex: none;
+    flex-wrap: nowrap;
+}
+
+.wf-hud .wf-side {
+    display: flex;
+    flex-direction: column;
+    grid-row: 2;
+    max-height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--wfi-border);
+    box-shadow: 0 1rem 2.5rem -1.25rem rgb(0 0 0 / 0.6);
+}
+
+.wf-hud .wf-side-scroll {
+    flex: 1 1 auto;
+}
+
+.wf-hud .wf-side--palette {
+    grid-column: 1;
+}
+
+.wf-palette-search > .wf-input {
+    width: 100%;
+}
+
+/*
+ * The step search stays in reach while the list scrolls under it. The host's field face may be
+ * see-through, so a solid band behind the field hides the rows passing under it.
+ */
+.wf-hud .wf-palette-search {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-bottom: 0.25rem;
+    background: var(--wfi-surface);
+    box-shadow: 0 0.5rem 0.75rem -0.25rem var(--wfi-surface);
+}
+
+.wf-hud .wf-side--form {
+    grid-column: 3;
+    align-self: start;
+}
+
+.wf-hud .wf-side--form[data-empty] {
+    padding-block: 0.625rem;
+}
+
+.wf-hud-center {
+    display: grid;
+    grid-column: 2;
+    grid-row: 2;
+    align-content: start;
+    justify-self: center;
+    gap: var(--wfi-gap);
+    width: min(100%, 44rem);
+    min-height: 0;
+    pointer-events: none;
+}
+
+.wf-hud-center .wf-notice-slot:empty {
+    display: none;
+}
+
+.wf-editor--float .wf-canvas-tools {
+    left: 50%;
+    bottom: var(--wfi-gap);
+    translate: -50% 0;
+}
+
+/* Between tablet and laptop widths the actions get their own row rather than crushing the title. */
+@media (max-width: 1199px) {
+    .wf-hud .wf-toolbar {
+        flex-wrap: wrap;
+    }
+}
+
+/* Palette */
+
+.wf-palette {
+    display: grid;
+    gap: var(--wfi-gap);
+}
+
+.wf-palette-group {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.wf-palette-title {
+    color: var(--wfi-text-2);
+    font-size: var(--wfi-sm);
+    font-weight: 600;
+}
+
+.wf-palette-list {
+    display: grid;
+}
+
+.wf-palette-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5rem;
+    border: 1px solid transparent;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+.wf-palette-item:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.wf-palette-text {
+    display: grid;
+    min-width: 0;
+}
+
+.wf-palette-name {
+    font-weight: 600;
+}
+
+.wf-palette-desc {
+    color: var(--wfi-text-3);
+    font-size: var(--wfi-xs);
+}
+
+.wf-node-icon {
+    flex: none;
+    width: 1.25rem;
+    text-align: center;
+    color: var(--wfi-accent);
+}
+
+@media (hover: hover) {
+    .wf-palette-item:not(:disabled):hover {
+        background: var(--wfi-hover);
+    }
+}

@@ -1,0 +1,385 @@
+/* Root tokens, reset, buttons, fields, custom listbox, switch (part of workflows.css). */
+
+.wf-root {
+    --wfi-accent: var(--wf-accent, var(--exa-accent, #ff4d8f));
+    --wfi-on-accent: var(--wf-on-accent, var(--exa-on-accent, #1a0610));
+    --wfi-bg: var(--wf-bg, var(--exa-bg-secondary, var(--exa-bg-primary, #0f0f13)));
+    --wfi-card: var(--wf-card, var(--exa-bg-card, #17171d));
+    --wfi-raised: var(--wf-raised, var(--exa-bg-tertiary, var(--exa-bg-input, #20202a)));
+    /* row hover: a light tint over the face, like Exaload's lists */
+    --wfi-hover: var(--wf-hover, var(--exa-tint-2, var(--wfi-raised)));
+    --wfi-text: var(--wf-text, var(--exa-text-primary, #f3f3f6));
+    --wfi-text-2: var(--wf-text-2, var(--exa-text-secondary, #c4c4cf));
+    --wfi-text-3: var(--wf-text-3, var(--exa-text-tertiary, #9696a5));
+    --wfi-border: var(--wf-border, var(--exa-border, #2e2e39));
+    /*
+     * Faces. Opaque by default; a host with a backdrop sets translucent values:
+     * `--wf-plate` (list rows, runs, versions, run groups), `--wf-surface` (editor toolbar, side
+     * panels, nodes, review bar, sheets, a little more opaque than a plate), `--wf-stage` (the
+     * editor behind its plates), `--wf-canvas` (the node canvas), `--wf-grid` and `--wf-grid-shade`
+     * (canvas dots and the contrasting ring around them), `--wf-wire-halo` (a thin line under each
+     * wire so it reads on any backdrop).
+     */
+    --wfi-plate: var(--wf-plate, var(--wfi-card));
+    --wfi-plate-edge: var(--wf-plate-edge, var(--wfi-border));
+    --wfi-surface: var(--wf-surface, var(--wfi-card));
+    --wfi-stage: var(--wf-stage, var(--wfi-bg));
+    --wfi-canvas: var(--wf-canvas, var(--wfi-bg));
+    --wfi-grid: var(--wf-grid, var(--wfi-border));
+    --wfi-grid-shade: var(--wf-grid-shade, transparent);
+    --wfi-halo: var(--wf-wire-halo, transparent);
+    --wfi-error: var(--wf-error, var(--exa-error, #ff6b6b));
+    --wfi-good: var(--wf-good, var(--exa-success, #4cc38a));
+    --wfi-warn: var(--wf-warn, var(--exa-warning, #e6b450));
+    --wfi-font: var(--wf-font, var(--exa-font-body, system-ui, -apple-system, 'Segoe UI', sans-serif));
+    --wfi-display: var(--wf-display, var(--exa-font-display, var(--wfi-font)));
+    --wfi-mono: var(--wf-mono, ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
+    --wfi-xs: var(--wf-text-xs, var(--exa-text-xs, 0.75rem));
+    --wfi-sm: var(--wf-text-sm, var(--exa-text-sm, 0.875rem));
+    --wfi-md: var(--wf-text-md, var(--exa-text-md, 1rem));
+    --wfi-lg: var(--wf-text-lg, var(--exa-text-lg, 1.25rem));
+    --wfi-gap: 0.75rem;
+
+    box-sizing: border-box;
+    min-width: 0;
+    height: 100%;
+    color: var(--wfi-text);
+    font-family: var(--wfi-font);
+    font-size: var(--wfi-sm);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+}
+
+.wf-root *,
+.wf-root *::before,
+.wf-root *::after {
+    box-sizing: border-box;
+}
+
+.wf-root :focus-visible {
+    outline: 2px solid var(--wfi-text);
+    outline-offset: 2px;
+}
+
+.wf-root button,
+.wf-root input,
+.wf-root select,
+.wf-root textarea {
+    font: inherit;
+    color: inherit;
+}
+
+.wf-root h1,
+.wf-root h2,
+.wf-root h3,
+.wf-root p,
+.wf-root ul,
+.wf-root ol {
+    margin: 0;
+    padding: 0;
+}
+
+.wf-root ul,
+.wf-root ol {
+    list-style: none;
+}
+
+.wf-muted {
+    color: var(--wfi-text-3);
+}
+
+/* Buttons and links */
+
+.wf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid var(--wfi-border);
+    border-radius: 0;
+    background: var(--wfi-card);
+    color: var(--wfi-text);
+    font-size: var(--wfi-sm);
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.wf-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* `.wf-root button` sets `color: inherit`: the root prefix keeps these two colours. */
+.wf-root .wf-btn--primary {
+    border-color: var(--wfi-accent);
+    background: var(--wfi-accent);
+    color: var(--wfi-on-accent);
+}
+
+.wf-btn--ghost {
+    border-color: transparent;
+    background: transparent;
+}
+
+.wf-root .wf-btn--danger {
+    border-color: var(--wfi-error);
+    color: var(--wfi-error);
+}
+
+.wf-btn--icon {
+    min-width: 44px;
+    padding: 0;
+    font-size: var(--wfi-md);
+}
+
+.wf-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--wfi-accent);
+    text-align: left;
+    cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .wf-btn {
+        min-height: 40px;
+    }
+
+    .wf-btn:not(:disabled):hover {
+        border-color: var(--wfi-text-3);
+        background: var(--wfi-raised);
+    }
+
+    .wf-btn--primary:not(:disabled):hover {
+        border-color: var(--wfi-accent);
+        background: var(--wfi-accent);
+        filter: brightness(1.1);
+    }
+
+    .wf-btn--danger:not(:disabled):hover {
+        border-color: var(--wfi-error);
+    }
+
+    .wf-link:hover {
+        text-decoration: underline;
+    }
+}
+
+.wf-btn:not(:disabled):active {
+    transform: scale(0.97);
+}
+
+/* Fields */
+
+.wf-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--wfi-border);
+    border-radius: 0;
+    background: var(--wfi-bg);
+    color: var(--wfi-text);
+    font-size: var(--wfi-md);
+}
+
+.wf-input::placeholder {
+    color: var(--wfi-text-3);
+}
+
+.wf-input:focus-visible {
+    border-color: var(--wfi-text);
+    outline-offset: 0;
+}
+
+textarea.wf-input {
+    resize: vertical;
+}
+
+.wf-input--code {
+    font-family: var(--wfi-mono);
+    font-size: var(--wfi-sm);
+    white-space: pre;
+    overflow-x: auto;
+    tab-size: 4;
+}
+
+.wf-select {
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--wfi-text-3) 50%),
+        linear-gradient(135deg, var(--wfi-text-3) 50%, transparent 50%);
+    background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+}
+
+/* Custom listbox for account and model fields (never the browser popup) */
+
+.wf-pick {
+    position: relative;
+}
+
+.wf-pick-trigger {
+    display: block;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.wf-pick-trigger[data-empty='true'] {
+    color: var(--wfi-text-3);
+}
+
+.wf-pick-list {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 2px);
+    right: 0;
+    left: 0;
+    max-height: min(18rem, 50dvh);
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    border: 1px solid var(--wfi-text-3);
+    background: var(--wfi-card);
+    list-style: none;
+}
+
+.wf-pick-option {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+}
+
+.wf-pick-option[data-active='true'] {
+    background: var(--wfi-raised);
+}
+
+.wf-pick-option[aria-selected='true'] .wf-pick-label {
+    color: var(--wfi-accent);
+}
+
+.wf-pick-option[aria-disabled='true'] {
+    color: var(--wfi-text-3);
+    cursor: not-allowed;
+}
+
+.wf-pick-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.wf-pick-note {
+    flex: none;
+    color: var(--wfi-text-3);
+    font-size: var(--wfi-xs);
+}
+
+.wf-help--warn {
+    color: var(--wfi-warn);
+}
+
+.wf-field {
+    display: grid;
+    gap: 0.375rem;
+}
+
+.wf-field--inline {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+}
+
+.wf-field--inline .wf-help {
+    grid-column: 1 / -1;
+}
+
+.wf-field-label {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    color: var(--wfi-text-2);
+}
+
+.wf-required {
+    color: var(--wfi-text-3);
+    font-size: var(--wfi-xs);
+}
+
+.wf-help {
+    color: var(--wfi-text-3);
+    font-size: var(--wfi-xs);
+}
+
+.wf-cron-preview {
+    min-height: 1.45em;
+    color: var(--wfi-good);
+    font-size: var(--wfi-xs);
+}
+
+.wf-cron-preview[data-ok='false'] {
+    color: var(--wfi-error);
+}
+
+.wf-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 44px;
+    color: var(--wfi-text-2);
+}
+
+.wf-switch {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid var(--wfi-text-3);
+    border-radius: 0;
+    background: var(--wfi-bg);
+    cursor: pointer;
+}
+
+.wf-switch::after {
+    content: '';
+    position: absolute;
+    inset: -11px -4px;
+}
+
+.wf-switch-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    background: var(--wfi-text-3);
+}
+
+.wf-switch[aria-checked='true'] {
+    border-color: var(--wfi-accent);
+}
+
+.wf-switch[aria-checked='true'] .wf-switch-knob {
+    background: var(--wfi-accent);
+    transform: translateX(18px);
+}
+
+.wf-switch:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}

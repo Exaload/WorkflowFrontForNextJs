@@ -1,0 +1,418 @@
+/* Chips, notices, states, collapse, sheet and the workflow list with its cards (part of workflows.css). */
+
+/* Chips, notices, states */
+
+.wf-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 0.5rem;
+    border: 1px solid currentColor;
+    color: var(--wfi-text-2);
+    font-size: var(--wfi-xs);
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.wf-chip--good { color: var(--wfi-good); }
+.wf-chip--warn { color: var(--wfi-warn); }
+.wf-chip--bad { color: var(--wfi-error); }
+.wf-chip--accent { color: var(--wfi-accent); }
+
+.wf-notice {
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--wfi-border);
+    border-left-width: 3px;
+    background: var(--wfi-plate);
+}
+
+.wf-notice--good { border-left-color: var(--wfi-good); }
+.wf-notice--bad { border-left-color: var(--wfi-error); }
+
+.wf-notice-slot {
+    min-height: 0;
+}
+
+.wf-state {
+    display: grid;
+    justify-items: start;
+    gap: var(--wfi-gap);
+    padding: 1.5rem 1rem;
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-plate);
+    color: var(--wfi-text-2);
+}
+
+.wf-state-title {
+    color: var(--wfi-text);
+    font-family: var(--wfi-display);
+    font-size: var(--wfi-lg);
+}
+
+.wf-bar {
+    position: relative;
+    display: block;
+    width: 120px;
+    height: 2px;
+    overflow: hidden;
+    background: var(--wfi-border);
+}
+
+.wf-bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: var(--wfi-accent);
+}
+
+/* Collapse */
+
+.wf-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+}
+
+.wf-collapse[data-open='true'] {
+    grid-template-rows: 1fr;
+}
+
+.wf-collapse-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.wf-json-chevron {
+    flex: none;
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+}
+
+.wf-json-chevron[data-open='true'] {
+    transform: rotate(45deg);
+}
+
+/* Sheet */
+
+.wf-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    justify-content: flex-end;
+    background: rgb(0 0 0 / 0.55);
+}
+
+.wf-sheet-panel {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    background: var(--wfi-surface);
+    color: var(--wfi-text);
+    font-family: var(--wfi-font);
+    font-size: var(--wfi-sm);
+}
+
+.wf-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wfi-gap);
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
+    border-bottom: 1px solid var(--wfi-border);
+}
+
+.wf-sheet-title {
+    font-family: var(--wfi-display);
+    font-size: var(--wfi-lg);
+    font-weight: 600;
+}
+
+.wf-sheet-body {
+    display: grid;
+    align-content: start;
+    gap: var(--wfi-gap);
+    flex: 1;
+    padding: 1rem;
+    overflow-y: auto;
+}
+
+/* Workflow list */
+
+.wf-list {
+    display: grid;
+    gap: var(--wfi-gap);
+}
+
+/* the host's intro on the left, the creating action and the count on the right */
+.wf-list-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--wfi-gap) 2rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--wfi-plate-edge);
+}
+
+.wf-list-intro {
+    flex: 1 1 24rem;
+    min-width: 0;
+    max-width: 65ch;
+    color: var(--wfi-text-2);
+    font-size: var(--wfi-sm);
+    line-height: 1.55;
+}
+
+.wf-list-create {
+    display: grid;
+    justify-items: end;
+    gap: 0.4rem;
+    margin-left: auto;
+}
+
+.wf-list-count {
+    color: var(--wfi-text-3);
+    font-size: var(--wfi-xs);
+    font-variant-numeric: tabular-nums;
+}
+
+.wf-list-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wfi-gap);
+}
+
+.wf-list-search {
+    flex: 1 1 14rem;
+    max-width: 24rem;
+}
+
+.wf-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* the filter: one strip of plain buttons, the pressed one carries the accent underline */
+.wf-seg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.wf-seg-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 36px;
+    padding: 0 0.7rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--wfi-text-2);
+    font: inherit;
+    font-size: var(--wfi-sm);
+    cursor: pointer;
+}
+
+.wf-seg-btn:hover {
+    color: var(--wfi-text);
+    background: var(--wfi-hover);
+}
+
+.wf-seg-btn[aria-pressed="true"] {
+    color: var(--wfi-text);
+    border-bottom-color: var(--wfi-accent);
+}
+
+.wf-seg-btn:focus-visible {
+    outline: 2px solid var(--wfi-accent);
+    outline-offset: 2px;
+}
+
+.wf-seg-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--wfi-text-3);
+}
+
+/* one card per workflow: name and switch, what it does, its steps, then the actions */
+.wf-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: var(--wfi-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.wf-cards-none {
+    margin: 0;
+    padding: 1.5rem 0;
+    color: var(--wfi-text-2);
+}
+
+.wf-card {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-width: 0;
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-plate);
+}
+
+/* a draft written by the agent waits for a look: a thin accent bar on the left edge */
+.wf-card[data-review]::before {
+    content: '';
+    position: absolute;
+    inset: 0.75rem auto 0.75rem -1px;
+    width: 2px;
+    background: var(--wfi-accent);
+}
+
+.wf-card-body {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 1rem 1.125rem;
+}
+
+.wf-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.wf-card-name {
+    margin: 0;
+    min-width: 0;
+    color: var(--wfi-text);
+    font-family: var(--wfi-display);
+    font-size: var(--wfi-md);
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.wf-card-desc {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: var(--wfi-text-2);
+    font-size: var(--wfi-sm);
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+.wf-card-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.wf-card-none {
+    margin: 0;
+    color: var(--wfi-text-3);
+    font-size: var(--wfi-sm);
+}
+
+/* the steps in a row of tiles joined by a short rule; the trigger tile carries the accent */
+.wf-chain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.wf-chain-step {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-raised);
+    color: var(--wfi-text-2);
+    font-size: var(--wfi-xs);
+    font-variant-numeric: tabular-nums;
+}
+
+.wf-chain-step + .wf-chain-step {
+    margin-left: 0.75rem;
+}
+
+.wf-chain-step + .wf-chain-step::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: calc(-0.625rem - 1px);
+    width: 0.5rem;
+    height: 1px;
+    background: var(--wfi-text-3);
+}
+
+.wf-chain-step[data-trigger] {
+    border-color: var(--wfi-accent);
+    background: var(--wfi-accent);
+    color: var(--wfi-on-accent);
+}
+
+.wf-chain-step[data-trigger] .wf-node-icon {
+    color: inherit;
+}
+
+.wf-chain-more {
+    width: auto;
+    padding: 0 0.4rem;
+    color: var(--wfi-text-3);
+}
+
+.wf-card-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.625rem 1.125rem;
+    border-top: 1px solid var(--wfi-plate-edge);
+}
+
+.wf-card-run {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--wfi-text-3);
+    font-size: var(--wfi-xs);
+}
+
+@media (hover: hover) {
+    .wf-card:hover {
+        border-color: var(--wfi-text-3);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .wf-card {
+        transition: border-color var(--exa-dur-base, 180ms) var(--exa-ease-mech, ease-out);
+    }
+
+    .wf-seg-btn {
+        transition: color 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out;
+    }
+}

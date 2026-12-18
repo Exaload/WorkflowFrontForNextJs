@@ -1,0 +1,388 @@
+/* Node canvas, wires, nodes, ports, step form and step list (part of workflows.css). */
+
+/* Canvas */
+
+.wf-canvas {
+    position: relative;
+    min-height: 24rem;
+    overflow: hidden;
+    background-color: var(--wfi-canvas);
+    background-image: radial-gradient(circle, var(--wfi-grid) 1px, var(--wfi-grid-shade) 1.5px, transparent 2.5px);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.wf-canvas:focus-visible {
+    outline-offset: -2px;
+}
+
+.wf-world {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+}
+
+.wf-wires {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.wf-wire {
+    fill: none;
+    stroke: var(--wfi-text-3);
+    stroke-width: 2;
+    pointer-events: none;
+}
+
+.wf-wire--live {
+    stroke: var(--wfi-accent);
+    stroke-dasharray: 6 4;
+}
+
+/* Drawn under each wire, wider and in the host's halo colour (see `--wf-wire-halo`). */
+.wf-wire-halo {
+    fill: none;
+    stroke: var(--wfi-halo);
+    stroke-width: 5;
+    pointer-events: none;
+}
+
+.wf-wire-halo--live {
+    stroke-dasharray: 6 4;
+}
+
+.wf-wire-halo--ref {
+    stroke-width: 4;
+    stroke-dasharray: 3 5;
+}
+
+.wf-wire-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 18;
+    pointer-events: stroke;
+    cursor: pointer;
+}
+
+/* A reference wire follows the text of a setting: dashed, never removed by a click. */
+.wf-wire--ref {
+    stroke: var(--wfi-text-3);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 5;
+}
+
+.wf-wire-hit--ref {
+    stroke-width: 12;
+    cursor: help;
+}
+
+@media (hover: hover) {
+    .wf-wire-group:hover .wf-wire {
+        stroke: var(--wfi-error);
+    }
+
+    .wf-wire-group--ref:hover .wf-wire {
+        stroke: var(--wfi-text-2);
+    }
+}
+
+.wf-node {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: 1px solid var(--wfi-border);
+    background: var(--wfi-surface);
+    cursor: default;
+}
+
+.wf-node[data-selected='true'] {
+    border-color: var(--wfi-accent);
+}
+
+.wf-node[data-issue='error'] {
+    border-color: var(--wfi-error);
+}
+
+.wf-node[data-issue='warning'] {
+    border-color: var(--wfi-warn);
+}
+
+.wf-node[data-unknown] {
+    border-style: dashed;
+}
+
+.wf-node-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.75rem;
+    border-bottom: 1px solid var(--wfi-border);
+    cursor: grab;
+}
+
+.wf-node-title {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wf-node-badge {
+    flex: none;
+    color: var(--wfi-error);
+    font-size: var(--wfi-xs);
+}
+
+.wf-port-row {
+    position: absolute;
+    left: 0;
+    display: flex;
+    align-items: center;
+    width: 50%;
+    pointer-events: none;
+}
+
+.wf-port-row--in {
+    padding-left: 14px;
+}
+
+.wf-port-row--out {
+    left: 50%;
+    justify-content: flex-end;
+    padding-right: 14px;
+}
+
+.wf-port-label {
+    min-width: 0;
+    color: var(--wfi-text-2);
+    font-size: var(--wfi-xs);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wf-port {
+    position: absolute;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    margin-top: -6px;
+    border: 2px solid var(--wfi-text-3);
+    background: var(--wfi-surface);
+    cursor: crosshair;
+    pointer-events: auto;
+}
+
+.wf-port::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+}
+
+.wf-port-row--in .wf-port {
+    left: -7px;
+}
+
+.wf-port-row--out .wf-port {
+    right: -7px;
+}
+
+.wf-port[data-state='ok'] {
+    border-color: var(--wfi-good);
+    background: var(--wfi-good);
+}
+
+.wf-port[data-state='no'] {
+    opacity: 0.35;
+}
+
+@media (hover: hover) {
+    .wf-port:hover {
+        border-color: var(--wfi-accent);
+    }
+}
+
+.wf-canvas-empty {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max-content;
+    max-width: calc(100% - 2rem);
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--wfi-border);
+    background: var(--wfi-surface);
+    color: var(--wfi-text-2);
+    text-align: center;
+    translate: -50% -50%;
+    pointer-events: none;
+}
+
+.wf-canvas-tools {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+/* Step form and step list */
+
+.wf-form {
+    display: grid;
+    gap: 1rem;
+}
+
+.wf-form-desc {
+    color: var(--wfi-text-2);
+}
+
+.wf-form-caps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.wf-refs {
+    display: grid;
+    justify-items: start;
+    gap: 0.25rem;
+}
+
+.wf-refs .wf-collapse {
+    width: 100%;
+}
+
+.wf-ref-list {
+    display: grid;
+    width: 100%;
+    margin-top: 0.25rem;
+    border: 1px solid var(--wfi-border);
+}
+
+.wf-ref {
+    display: grid;
+    gap: 0.125rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-bottom: 1px solid var(--wfi-border);
+    background: var(--wfi-bg);
+    text-align: left;
+    cursor: pointer;
+}
+
+.wf-ref-value {
+    color: var(--wfi-text-3);
+    font-family: inherit;
+    font-size: var(--wfi-xs);
+    overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+    .wf-ref:hover {
+        background: var(--wfi-raised);
+    }
+}
+
+.wf-steps {
+    display: grid;
+    gap: var(--wfi-gap);
+}
+
+.wf-steps-title {
+    justify-self: start;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-plate);
+    font-family: var(--wfi-display);
+    font-size: var(--wfi-md);
+    font-weight: 600;
+}
+
+.wf-step-list {
+    display: grid;
+    gap: var(--wfi-gap);
+}
+
+.wf-step {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--wfi-plate-edge);
+    background: var(--wfi-plate);
+}
+
+.wf-step[data-issue='error'] {
+    border-color: var(--wfi-error);
+}
+
+.wf-step[data-issue='warning'] {
+    border-color: var(--wfi-warn);
+}
+
+.wf-step-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wfi-gap);
+}
+
+.wf-step-name {
+    display: grid;
+    min-width: 0;
+}
+
+.wf-step-refs {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.wf-step-ref {
+    padding-left: 0.5rem;
+    border-left: 2px dashed var(--wfi-text-3);
+    color: var(--wfi-text-2);
+    font-size: var(--wfi-xs);
+    overflow-wrap: anywhere;
+}
+
+.wf-step-number {
+    color: var(--wfi-text-3);
+    font-size: var(--wfi-xs);
+}
+
+.wf-step-title {
+    font-family: var(--wfi-display);
+    font-size: var(--wfi-md);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.wf-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.wf-chip-button {
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--wfi-border);
+    border-radius: 0;
+    background: var(--wfi-bg);
+    cursor: pointer;
+}
+
+.wf-steps-add {
+    justify-self: start;
+}

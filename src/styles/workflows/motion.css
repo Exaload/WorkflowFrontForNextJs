@@ -1,0 +1,282 @@
+/* Desktop breakpoint and the motion block with its keyframes (part of workflows.css). */
+
+/* Desktop */
+
+@media (min-width: 768px) {
+    .wf-sheet-panel {
+        width: min(34rem, 100%);
+        border-left: 1px solid var(--wfi-border);
+    }
+
+    .wf-toolbar-title {
+        flex: 1 1 auto;
+    }
+
+    .wf-dirty {
+        flex: 0 0 auto;
+    }
+
+    .wf-toolbar-actions {
+        flex: 0 0 auto;
+    }
+
+    .wf-toolbar-actions .wf-btn {
+        flex: 0 0 auto;
+    }
+
+    .wf-review {
+        grid-template-columns: 1fr auto;
+        align-items: start;
+    }
+
+    .wf-review-actions {
+        flex-direction: column;
+    }
+
+    .wf-review-actions .wf-btn {
+        flex: 0 0 auto;
+    }
+
+    .wf-run-head {
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+    }
+}
+
+/* Motion: composite properties only, and only when the person has not asked for less. */
+
+@media (prefers-reduced-motion: no-preference) {
+    .wf-btn,
+    .wf-chip-button,
+    .wf-palette-item,
+    .wf-run-line,
+    .wf-ref {
+        transition:
+            background-color 150ms ease,
+            border-color 150ms ease,
+            color 150ms ease,
+            opacity 150ms ease,
+            transform 120ms ease;
+    }
+
+    .wf-input {
+        transition: border-color 150ms ease;
+    }
+
+    .wf-pick-list {
+        animation: wf-pick-in 140ms ease-out;
+    }
+
+    /* Floating editor: each bar docks in from its own edge, then the step form slides in per step. */
+    .wf-hud .wf-toolbar {
+        animation: wf-dock-top 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .wf-hud .wf-side--palette {
+        animation: wf-dock-left 300ms 40ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .wf-hud .wf-side--form {
+        animation: wf-dock-right 300ms 80ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .wf-hud .wf-side--form .wf-side-scroll > * {
+        animation: wf-form-in 200ms ease-out;
+    }
+
+    @keyframes wf-dock-top {
+        from {
+            opacity: 0;
+            translate: 0 -0.75rem;
+        }
+    }
+
+    @keyframes wf-dock-left {
+        from {
+            opacity: 0;
+            translate: -1rem 0;
+        }
+    }
+
+    @keyframes wf-dock-right {
+        from {
+            opacity: 0;
+            translate: 1rem 0;
+        }
+    }
+
+    @keyframes wf-form-in {
+        from {
+            opacity: 0;
+            translate: 0.5rem 0;
+        }
+    }
+
+    .wf-pick-option {
+        transition: background-color 120ms ease;
+    }
+
+    @keyframes wf-pick-in {
+        from {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+    }
+
+    .wf-switch,
+    .wf-switch-knob {
+        transition:
+            transform 180ms ease,
+            background-color 180ms ease,
+            border-color 180ms ease;
+    }
+
+    .wf-json-chevron {
+        transition: transform 200ms ease;
+    }
+
+    .wf-collapse {
+        transition: grid-template-rows 280ms ease-in-out;
+    }
+
+    .wf-collapse[data-open='false'] {
+        transition-duration: 220ms;
+    }
+
+    .wf-collapse-inner > * {
+        transition: opacity 200ms ease, transform 280ms ease;
+    }
+
+    .wf-collapse[data-open='false'] .wf-collapse-inner > * {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    .wf-cron-preview,
+    .wf-node,
+    .wf-port,
+    .wf-step,
+    .wf-wire {
+        transition: color 150ms ease, border-color 150ms ease, opacity 150ms ease, stroke 150ms ease;
+    }
+
+    .wf-bar::after {
+        animation: wf-slide 1.1s ease-in-out infinite;
+    }
+
+    .wf-live::before {
+        animation: wf-pulse 1.2s ease-in-out infinite;
+    }
+
+    .wf-card,
+    .wf-event,
+    .wf-group,
+    .wf-version,
+    .wf-step,
+    .wf-run-row,
+    .wf-issues-item,
+    .wf-palette-group,
+    .wf-state {
+        animation: wf-enter 240ms ease-out backwards;
+    }
+
+    .wf-notice {
+        animation: wf-unfold 240ms ease-out backwards;
+    }
+
+    .wf-node {
+        animation: wf-pop 200ms ease-out backwards;
+    }
+
+    .wf-wire-group {
+        animation: wf-fade 200ms ease-out backwards;
+    }
+
+    .wf-review {
+        animation: wf-unfold 280ms ease-out backwards;
+    }
+
+    .wf-sheet {
+        animation: wf-fade 180ms ease-out backwards;
+    }
+
+    .wf-sheet-panel {
+        animation: wf-slide-in 240ms ease-out backwards;
+    }
+
+    .wf-sheet--closing {
+        animation: wf-fade-out 200ms ease-in forwards;
+    }
+
+    .wf-sheet--closing .wf-sheet-panel {
+        animation: wf-slide-out 200ms ease-in forwards;
+    }
+}
+
+@keyframes wf-enter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+@keyframes wf-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes wf-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes wf-pop {
+    from {
+        opacity: 0;
+        scale: 0.96;
+    }
+}
+
+@keyframes wf-unfold {
+    from {
+        clip-path: inset(0 0 100% 0);
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        clip-path: inset(0);
+    }
+}
+
+@keyframes wf-slide-in {
+    from {
+        opacity: 0;
+        transform: translateX(24px);
+    }
+}
+
+@keyframes wf-slide-out {
+    to {
+        opacity: 0;
+        transform: translateX(24px);
+    }
+}
+
+@keyframes wf-slide {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(250%);
+    }
+}
+
+@keyframes wf-pulse {
+    50% {
+        opacity: 0.25;
+    }
+}
